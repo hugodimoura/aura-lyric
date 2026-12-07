@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0c14" />
+  <title>Aura Lyric — Projeção Cinética &amp; Contadores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Apenas 4 Google Fonts no boot; as demais carregam sob demanda -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Montserrat:wght@600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100dvh; overflow: hidden;
+      background: #0b0c14; color: #f1f5f9;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex; flex-direction: column;
+    }
+    button, input, textarea, select { font-family: inherit; color: inherit; outline: none; }
+    button { cursor: pointer; border: none; background: none; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0e101c; }
+    ::-webkit-scrollbar-thumb { background: #2d344e; border-radius: 99px; }
+
+    /* TOPO */
+    .hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #131524; border-bottom: 1px solid #23273d; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-dot { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, #f5b041, #ff9f1c); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: #0b0c14; }
+    .brand-txt { font-size: 14px; font-weight: 800; letter-spacing: 0.3px; }
+    .hdr-r { display: flex; align-items: center; gap: 6px; }
+    .res-badge { font-size: 10px; font-weight: 700; padding: 5px 9px; border-radius: 99px; background: #1c2035; border: 1px solid #303754; color: #cbd5e1; }
+    .btn-live-top { font-size: 11px; font-weight: 800; padding: 6px 11px; border-radius: 99px; background: linear-gradient(135deg, #f5b041, #ff9f1c); color: #0b0c14; box-shadow: 0 2px 10px rgba(245,176,65,0.35); }
+
+    /* PALCO 16:9 */
+    .stage-wrap { background: #07080f; border-bottom: 1px solid #23273d; padding: 8px 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+    .canvas-box { width: 100%; max-width: 560px; max-height: 184px; display: flex; align-items: center; justify-content: center; background: #000; border-radius: 10px; overflow: hidden; border: 1px solid #252b44; }
+    #stageCanvas { display: block; max-width: 100%; max-height: 184px; width: auto; height: auto; }
+    .prog-bar { width: 100%; max-width: 560px; height: 4px; background: #1c2035; border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f5b041, #ff9f1c); transition: width 0.08s linear; }
+    .stage-ctrls { width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ctrl-grp { display: flex; align-items: center; gap: 5px; }
+    .c-btn { width: 34px; height: 28px; border-radius: 7px; background: #1a1e30; border: 1px solid #2d344e; color: #e2e8f0; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .c-btn.play { background: linear-gradient(135deg, #f5b041, #ff9f1c); border-color: #ff9f1c; color: #0b0c14; }
+    .sc-badge { font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 7px; background: #131524; border: 1px solid #2b314b; color: #cbd5e1; }
+    .pills-row { width: 100%; max-width: 560px; display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+    .pill { flex-shrink: 0; font-size: 10.5px; font-weight: 600; padding: 4px 9px; border-radius: 99px; background: #131524; border: 1px solid #2b314b; color: #94a3b8; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pill.active { background: #f5b041; border-color: #ff9f1c; color: #0b0c14; font-weight: 800; }
+
+    /* ABAS & ISOLAMENTO RIGOROSO */
+    .tabs { display: flex; overflow-x: auto; scrollbar-width: none; background: #131524; border-bottom: 1px solid #23273d; flex-shrink: 0; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 1 0 auto; padding: 10px 9px; font-size: 10.5px; font-weight: 700; color: #94a3b8; border-bottom: 2px solid transparent; text-align: center; white-space: nowrap; }
+    .tab-btn.active { color: #f5b041; border-bottom-color: #f5b041; background: rgba(245,176,65,0.09); }
+
+    #tabsRoot { flex: 1; overflow-y: auto; padding: 10px 10px 36px; }
+    .tab-pane { display: none; max-width: 680px; margin: 0 auto; }
+    .tab-pane.active { display: block; }
+    .tab-pane > .card + .card { margin-top: 10px; }
+
+    /* CARDS & CONTROLES */
+    .card { background: #131524; border: 1px solid #23273d; border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+    .ct { font-size: 11px; font-weight: 800; color: #f8fafc; letter-spacing: 0.3px; text-transform: uppercase; }
+    .cs { font-size: 10.5px; color: #94a3b8; line-height: 1.35; }
+    .row { display: flex; gap: 6px; align-items: center; }
+    .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .sgrid { max-height: 230px; overflow-y: auto; padding-right: 2px; }
+    .inp, .ta { width: 100%; background: #0b0c14; border: 1px solid #2b314b; border-radius: 9px; padding: 8px 10px; font-size: 12px; color: #f8fafc; }
+    .inp:focus, .ta:focus { border-color: #f5b041; }
+    .ta { min-height: 140px; resize: vertical; line-height: 1.45; font-family: monospace; }
+    .btn { width: 100%; padding: 9px 11px; border-radius: 9px; font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:active { transform: scale(0.98); }
+    .b-amb { background: linear-gradient(135deg, #f5b041, #ff9f1c); color: #0b0c14; }
+    .b-ind { background: #4f46e5; color: #fff; }
+    .b-eme { background: #10b981; color: #052e16; }
+    .b-red { background: #dc2626; color: #fff; }
+    .b-sec { background: #1c2035; border: 1px solid #303754; color: #e2e8f0; }
+    .n-btn { padding: 5px 8px; border-radius: 7px; background: #1c2035; border: 1px solid #303754; color: #cbd5e1; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+    .chips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 3px; }
+    .chip { flex-shrink: 0; padding: 5px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 700; background: #1a1e30; border: 1px solid #2d344e; color: #94a3b8; }
+    .chip.active { background: #f5b041; border-color: #ff9f1c; color: #0b0c14; }
+
+    /* SWITCH & SLIDER */
+    .sw-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sw-txt strong { display: block; font-size: 11.5px; color: #f1f5f9; }
+    .sw-txt small { display: block; font-size: 10px; color: #94a3b8; }
+    .sw { width: 42px; height: 24px; border-radius: 99px; background: #2b314b; position: relative; flex-shrink: 0; transition: background 0.2s; }
+    .sw.on { background: #10b981; }
+    .sw-k { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+    .sw.on .sw-k { transform: translateX(18px); }
+    .sl-row { display: flex; flex-direction: column; gap: 4px; }
+    .sl-hd { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; }
+    .sl-val { font-weight: 800; color: #f5b041; }
+    input[type="range"] { width: 100%; accent-color: #f5b041; }
+
+    /* OPÇÕES, TEMAS, BUSCA */
+    .opt { background: #0e101c; border: 1px solid #252b44; border-radius: 9px; padding: 8px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+    .opt.active { border-color: #f5b041; background: rgba(245,176,65,0.12); }
+    .opt-t { font-size: 11px; font-weight: 700; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .opt-s { font-size: 9.5px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .t-card { position: relative; background: #0e101c; border: 1px solid #252b44; border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
+    .t-card.active { border-color: #f5b041; box-shadow: 0 0 0 1px #f5b041; }
+    .t-prev { height: 46px; border-radius: 7px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .t-prev-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+    .t-nm { font-size: 10.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-del { position: absolute; top: 4px; right: 4px; z-index: 4; width: 18px; height: 18px; border-radius: 50%; background: rgba(15,23,42,0.88); border: 1px solid rgba(248,113,113,0.7); color: #fca5a5; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+    .sr-list { display: flex; flex-direction: column; gap: 7px; max-height: 260px; overflow-y: auto; }
+    .sr-card { flex-shrink: 0; background: #0e101c; border: 1px solid #252b44; border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 6px; }
+    .sr-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .sr-ti { font-size: 12px; font-weight: 800; color: #fff; }
+    .sr-ar { font-size: 10.5px; color: #94a3b8; }
+    .sr-bdg { flex-shrink: 0; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: #1e2438; color: #94a3b8; }
+    .sr-bdg.sync { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .sr-bdg.gold { background: rgba(245,176,65,0.18); color: #f5b041; border: 1px solid rgba(245,176,65,0.45); }
+    .sr-acts { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sr-prev { font-size: 10.5px; color: #cbd5e1; background: #080910; padding: 7px; border-radius: 7px; white-space: pre-wrap; max-height: 110px; overflow-y: auto; display: none; }
+    .sr-prev.open { display: block; }
+
+    .cd-box { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; background: #0b0c14; border: 1px solid #2b314b; }
+    .cd-read { font-size: 24px; font-weight: 800; color: #f5b041; font-variant-numeric: tabular-nums; }
+    .vs-item, .sl-item { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 7px 8px; background: #0e101c; border: 1px solid #252b44; border-radius: 8px; }
+    .vs-txt, .sl-txt { font-size: 11px; color: #e2e8f0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vs-num { width: 58px; background: #131524; border: 1px solid #303754; border-radius: 6px; padding: 4px 5px; font-size: 11px; text-align: right; }
+
+    /* MODO AO VIVO */
+    #liveOverlay { position: fixed; inset: 0; z-index: 900; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; }
+    #liveOverlay.open { display: flex; }
+    #liveCanvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .live-hud { position: absolute; left: 0; right: 0; z-index: 910; transition: opacity 0.3s ease; }
+    #liveOverlay.hud-hide .live-hud { opacity: 0; pointer-events: none; }
+    .live-top { top: 0; padding: max(10px, env(safe-area-inset-top, 10px)) 12px 10px; background: linear-gradient(180deg, rgba(0,0,0,0.88), rgba(0,0,0,0)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .live-bdg { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 99px; background: rgba(19,21,36,0.9); border: 1px solid rgba(255,255,255,0.18); color: #fff; }
+    .mode-seg { display: inline-flex; background: rgba(19,21,36,0.92); border: 1px solid rgba(255,255,255,0.18); border-radius: 99px; padding: 2px; gap: 2px; }
+    .mode-btn { padding: 4px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 800; color: #cbd5e1; }
+    .mode-btn.active { background: #f5b041; color: #0b0c14; }
+    .live-close { width: 30px; height: 30px; border-radius: 50%; background: #dc2626; color: #fff; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .live-vs-bar { width: 100%; margin-top: 6px; padding: 7px 10px; border-radius: 10px; background: rgba(19,21,36,0.92); border: 1px solid rgba(245,176,65,0.45); display: none; flex-direction: column; gap: 6px; }
+    .live-vs-bar.show { display: flex; }
+    .live-bot { bottom: 0; padding: 14px 12px max(24px, env(safe-area-inset-bottom, 24px)); background: linear-gradient(0deg, rgba(0,0,0,0.92), rgba(0,0,0,0)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .live-sec-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .l-sec-btn { padding: 6px 10px; border-radius: 8px; background: rgba(19,21,36,0.9); border: 1px solid rgba(255,255,255,0.2); color: #e2e8f0; font-size: 11px; font-weight: 700; }
+    .l-sec-btn.active { background: #4f46e5; border-color: #818cf8; color: #fff; }
+    .live-gold-row { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 440px; }
+    .l-gold-btn { flex: 1; padding: 10px 8px; border-radius: 10px; background: linear-gradient(135deg, #f5b041, #ff9f1c); color: #0b0c14; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+    .live-pills { width: 100%; max-width: 640px; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+
+    #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 999; background: rgba(19,21,36,0.96); border: 1px solid #f5b041; color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 11.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.22s ease; max-width: 90vw; text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    body.stage-only .hdr, body.stage-only .stage-wrap, body.stage-only .tabs, body.stage-only #tabsRoot { display: none !important; }
+    body.stage-only #liveOverlay { display: flex !important; }
+    body.stage-only .live-hud { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- TOPO -->
+  <header class="hdr">
+    <div class="brand"><div class="brand-dot">A</div><div class="brand-txt">Aura Lyric</div></div>
+    <div class="hdr-r">
+      <button id="resBadge" type="button" class="res-badge">16:9 HD</button>
+      <button id="btnLiveTop" type="button" class="btn-live-top">• Ao Vivo</button>
+    </div>
+  </header>
+
+  <!-- PALCO CANVAS 2D -->
+  <section class="stage-wrap">
+    <div class="canvas-box"><canvas id="stageCanvas" width="1280" height="720"></canvas></div>
+    <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
+    <div class="stage-ctrls">
+      <div class="ctrl-grp">
+        <button id="btnPrev" type="button" class="c-btn">◀</button>
+        <button id="btnPlay" type="button" class="c-btn play">⏸</button>
+        <button id="btnNext" type="button" class="c-btn">▶</button>
+        <button id="btnRep" type="button" class="c-btn">↺</button>
+      </div>
+      <span id="scBadge" class="sc-badge">Cena 1/6</span>
+    </div>
+    <div id="pillsRow" class="pills-row"></div>
+  </section>
+
+  <!-- 7 ABAS -->
+  <nav class="tabs" id="tabsBar">
+    <button type="button" class="tab-btn active" data-tab="letra">Letra</button>
+    <button type="button" class="tab-btn" data-tab="estilo">Estilo</button>
+    <button type="button" class="tab-btn" data-tab="efeitos">Efeitos</button>
+    <button type="button" class="tab-btn" data-tab="contador">Contador</button>
+    <button type="button" class="tab-btn" data-tab="vs">VS</button>
+    <button type="button" class="tab-btn" data-tab="setlist">Setlist</button>
+    <button type="button" class="tab-btn" data-tab="exportar">Exportar</button>
+  </nav>
+
+  <!-- RAIZ DAS 7 ABAS (IRMÃOS DIRETOS ISOLADOS) -->
+  <main id="tabsRoot">
+    <!-- 1. ABA LETRA (ÚNICA ATIVA NO BOOT) -->
+    <section class="tab-pane active" id="tab-letra">
+      <div class="card">
+        <h2 class="ct">Pesquisar Letra na Internet</h2>
+        <div class="row">
+          <input id="srInput" type="text" class="inp" placeholder="Ex: Santo pra Sempre, Quebrantado..." />
+          <button id="btnSearch" type="button" class="btn b-amb" style="width:auto;padding:8px 14px;">Buscar</button>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <span id="srStatus" class="cs">Busque por música ou artista (LRCLIB + Lyrics.ovh).</span>
+          <button id="btnClearSearch" type="button" class="n-btn" style="display:none;">Limpar busca</button>
+        </div>
+        <div id="srList" class="sr-list"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="ct">5 Letras de Modelo</h2>
+        <div id="presetsGrid" class="g2"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 class="ct">Editor de Letra</h2>
+          <div class="row">
+            <button id="btnPaste" type="button" class="n-btn" style="color:#f5b041;">📋 Colar Rápido</button>
+            <button id="btnClearLyrics" type="button" class="n-btn">Limpar</button>
+          </div>
+        </div>
+        <div class="cs">Sintaxe: <strong>*palavra*</strong> = Destaque/Cursiva · <strong>|palavra|</strong> = Vertical/Rotacionada · Linha em branco = nova cena.</div>
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+          <span class="cs" style="font-weight:700;color:#e2e8f0;">LINHAS POR SLIDE:</span>
+          <div id="lpsRow" class="row">
+            <button type="button" class="chip" data-lps="1">1</button>
+            <button type="button" class="chip active" data-lps="2">2</button>
+            <button type="button" class="chip" data-lps="3">3</button>
+            <button type="button" class="chip" data-lps="4">4</button>
+            <button type="button" class="chip" data-lps="6">6</button>
+          </div>
+        </div>
+        <div id="pasteBox" style="display:none;flex-direction:column;gap:6px;padding:8px;background:#0b0c14;border:1px solid #f5b041;border-radius:9px;">
+          <div class="cs" style="color:#f5b041;">Cole a letra abaixo e toque em Aplicar:</div>
+          <textarea id="pasteTa" class="ta" style="min-height:80px;" placeholder="Cole aqui a letra completa..."></textarea>
+          <div class="g2">
+            <button id="btnApplyPaste" type="button" class="btn b-amb">Aplicar Letra</button>
+            <button id="btnCancelPaste" type="button" class="btn b-sec">Cancelar</button>
+          </div>
+        </div>
+        <textarea id="lyricsIn" class="ta"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 class="ct">✨ Marcação Inteligente (Auto-Marcar)</h2>
+          <button id="btnClearMark" type="button" class="n-btn">Limpar Marcações</button>
+        </div>
+        <div class="sw-row"><div class="sw-txt"><strong>Destacar palavras-chave (*palavra*)</strong></div><button id="swAmHi" type="button" class="sw on"><span class="sw-k"></span></button></div>
+        <div class="sw-row"><div class="sw-txt"><strong>Aplicar vertical/rotacionada (|palavra|)</strong></div><button id="swAmVert" type="button" class="sw on"><span class="sw-k"></span></button></div>
+        <div class="row" style="justify-content:space-between;">
+          <span class="cs">Intensidade:</span>
+          <div id="amIntRow" class="row">
+            <button type="button" class="chip" data-amint="sutil">Sutil</button>
+            <button type="button" class="chip active" data-amint="equilibrado">Equilibrado</button>
+            <button type="button" class="chip" data-amint="intenso">Intenso</button>
+          </div>
+        </div>
+        <button id="btnAutoMark" type="button" class="btn b-amb">✨ Auto-Marcar Letra Agora</button>
+      </div>
+    </section>
+
+    <!-- 2. ABA ESTILO -->
+    <section class="tab-pane" id="tab-estilo">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 class="ct">Tamanho, Espaçamento &amp; Vertical (|palavra|)</h2>
+          <span id="slideOvBadge" class="sr-bdg gold" style="display:none;">Personalizado neste slide</span>
+        </div>
+        <div id="scopeRow" class="g2">
+          <button type="button" class="opt active" data-scope="all"><div class="opt-t">Todos os Slides</div><div class="opt-s">Padrão da música</div></button>
+          <button type="button" class="opt" data-scope="slide"><div id="scopeSlideLbl" class="opt-t">Slide Atual (1)</div><div class="opt-s">Apenas esta cena</div></button>
+        </div>
+        <div class="g2">
+          <button id="btnApplyAll" type="button" class="btn b-sec">Aplicar em Todos</button>
+          <button id="btnResetSlide" type="button" class="btn b-sec" style="color:#fca5a5;">↺ Resetar Slide Atual</button>
+        </div>
+        <div class="sl-row"><div class="sl-hd"><span>Tamanho Horizontal</span><span id="fSizeVal" class="sl-val">100%</span></div><input id="fSizeSl" type="range" min="50" max="180" step="2" value="100" /></div>
+        <div class="sl-row"><div class="sl-hd"><span>Tamanho Destaque (*palavra*)</span><span id="hfSizeVal" class="sl-val">135%</span></div><input id="hfSizeSl" type="range" min="50" max="220" step="5" value="135" /></div>
+        <div class="sl-row"><div class="sl-hd"><span>Espaçamento entre Linhas</span><span id="lsSizeVal" class="sl-val">100%</span></div><input id="lsSizeSl" type="range" min="50" max="200" step="5" value="100" /></div>
+        <div class="sl-row"><div class="sl-hd"><span>Tamanho Vertical (|palavra|)</span><span id="vfSizeVal" class="sl-val">115%</span></div><input id="vfSizeSl" type="range" min="50" max="220" step="5" value="115" /></div>
+        <div class="cs">Posição da Palavra |palavra|</div>
+        <div id="vPosRow" class="g3">
+          <button type="button" class="opt active" data-vpos="inline"><div class="opt-t">Na Frase</div></button>
+          <button type="button" class="opt" data-vpos="right"><div class="opt-t">Lateral Dir.</div></button>
+          <button type="button" class="opt" data-vpos="left"><div class="opt-t">Lateral Esq.</div></button>
+        </div>
+        <div class="sl-row"><div class="sl-hd"><span>Distância / Espaçamento</span><span id="vDistVal" class="sl-val">18px</span></div><input id="vDistSl" type="range" min="4" max="160" step="2" value="18" /></div>
+        <div class="sl-row"><div class="sl-hd"><span>Rotação (Ângulo)</span><span id="vAngVal" class="sl-val">-90°</span></div><input id="vAngSl" type="range" min="-90" max="90" step="5" value="-90" /></div>
+        <div id="vAngRow" class="chips">
+          <button type="button" class="chip active" data-vang="-90">-90°</button>
+          <button type="button" class="chip" data-vang="-45">-45°</button>
+          <button type="button" class="chip" data-vang="-15">-15°</button>
+          <button type="button" class="chip" data-vang="0">0°</button>
+          <button type="button" class="chip" data-vang="15">+15°</button>
+          <button type="button" class="chip" data-vang="45">+45°</button>
+          <button type="button" class="chip" data-vang="90">+90°</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="ct">50 Temas Animados &amp; ★ Meus Temas</h2>
+        <div id="tCats" class="chips"></div>
+        <div id="tGrid" class="g2 sgrid"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="ct">Fundo Personalizado (Vídeo / Imagem)</h2>
+        <div class="g2">
+          <button id="btnLoadVid" type="button" class="btn b-ind">🎬 Vídeo Fundo</button>
+          <button id="btnLoadImg" type="button" class="btn b-sec">🖼️ Imagem Fundo</button>
+          <input id="bgVidFile" type="file" accept="video/*" style="display:none" />
+          <input id="bgImgFile" type="file" accept="image/*" style="display:none" />
+        </div>
+        <div id="bgInfoRow" class="row" style="display:none;justify-content:space-between;">
+          <span id="bgInfoTxt" class="cs" style="color:#f5b041;"></span>
+          <button id="btnRemBg" type="button" class="n-btn" style="color:#fca5a5;">Remover</button>
+        </div>
+        <div class="sl-row"><div class="sl-hd"><span>Escurecimento</span><span id="bgDimVal" class="sl-val">35%</span></div><input id="bgDimSl" type="range" min="0" max="85" step="5" value="35" /></div>
+        <div class="sl-row"><div class="sl-hd"><span>Desfoque (Blur)</span><span id="bgBlurVal" class="sl-val">0px</span></div><input id="bgBlurSl" type="range" min="0" max="16" step="1" value="0" /></div>
+        <div class="sl-row"><div class="sl-hd"><span>Velocidade do Vídeo</span><span id="bgSpdVal" class="sl-val">1x</span></div><input id="bgSpdSl" type="range" min="0.25" max="2" step="0.25" value="1" /></div>
+        <div class="row">
+          <input id="ctName" type="text" class="inp" placeholder="Nome para salvar em ★ Meus Temas..." />
+          <button id="btnSaveCt" type="button" class="btn b-amb" style="width:auto;padding:8px 12px;">★ Salvar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="ct">100 Fontes (50 Principais + 50 Cursivas)</h2>
+        <div><div class="cs">Fonte Principal (Horizontal)</div><select id="pFontSel" class="inp"></select></div>
+        <div><div class="cs">Fonte de Destaque / Cursiva (*palavra* e |palavra|)</div><select id="hFontSel" class="inp"></select></div>
+        <button id="btnImpFont" type="button" class="btn b-sec">⬆ Importar Fonte Local (.ttf, .otf, .woff2)</button>
+        <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" style="display:none" />
+      </div>
+    </section>
+
+    <!-- 3. ABA EFEITOS -->
+    <section class="tab-pane" id="tab-efeitos">
+      <div class="card">
+        <h2 class="ct">20 Efeitos Visuais</h2>
+        <div id="fxGrid" class="g2 sgrid"></div>
+      </div>
+      <div class="card">
+        <h2 class="ct">20 Movimentos de Entrada</h2>
+        <div id="moGrid" class="g2 sgrid"></div>
+      </div>
+      <div class="card">
+        <h2 class="ct">Chroma Key, Holyrics &amp; Velocidade</h2>
+        <div id="chromaRow" class="g3">
+          <button type="button" class="opt active" data-chroma="off"><div class="opt-t">Normal</div></button>
+          <button type="button" class="opt" data-chroma="green"><div class="opt-t" style="color:#4ade80;">Chroma Verde</div></button>
+          <button type="button" class="opt" data-chroma="blue"><div class="opt-t" style="color:#60a5fa;">Chroma Azul</div></button>
+        </div>
+        <div class="sw-row"><div class="sw-txt"><strong>Modo Holyrics (Fundo Preto)</strong><small>Ideal para sobreposição em projeção</small></div><button id="swHolyrics" type="button" class="sw"><span class="sw-k"></span></button></div>
+        <div class="sl-row"><div class="sl-hd"><span>Duração por Cena (Modo Auto)</span><span id="durVal" class="sl-val">5.0s</span></div><input id="durSl" type="range" min="2" max="15" step="0.5" value="5" /></div>
+      </div>
+    </section>
+
+    <!-- 4. ABA CONTADOR (100% ISOLADA AQUI) -->
+    <section class="tab-pane" id="tab-contador">
+      <div class="card">
+        <div class="sw-row">
+          <div class="sw-txt"><strong>⏱️ Exibir Contador no Telão</strong><small>Alterna o palco entre Letra e Contador Regressivo</small></div>
+          <button id="swCdActive" type="button" class="sw"><span class="sw-k"></span></button>
+        </div>
+        <div class="cd-box">
+          <span id="cdReadout" class="cd-read">05:00</span>
+          <span id="cdStateBadge" class="sr-bdg gold">Pronto</span>
+        </div>
+        <div class="g2">
+          <button id="btnCdToggle" type="button" class="btn b-amb">▶ Iniciar</button>
+          <button id="btnCdReset" type="button" class="btn b-sec">↺ Reiniciar</button>
+        </div>
+        <div class="g3">
+          <button id="btnCdSub1" type="button" class="btn b-sec">-1 min</button>
+          <button id="btnCdAdd1" type="button" class="btn b-sec">+1 min</button>
+          <button id="btnCdTest10" type="button" class="btn b-ind">Testar 10s</button>
+        </div>
+        <button id="btnCdLive" type="button" class="btn b-red">● Projetar Contador Ao Vivo</button>
+      </div>
+
+      <div class="card">
+        <h2 class="ct">5 Presets Prontos (1 Clique)</h2>
+        <div id="cdPresets" class="g2">
+          <button type="button" class="opt" data-cdp="culto5"><div class="opt-t">⛪ Início de Culto (5m)</div><div class="opt-s">Anel Circular • Shekinah</div></button>
+          <button type="button" class="opt" data-cdp="culto10"><div class="opt-t">⛪ Início de Culto (10m)</div><div class="opt-s">Moderno • Adoração</div></button>
+          <button type="button" class="opt" data-cdp="virada"><div class="opt-t">🎆 Virada do Ano</div><div class="opt-s">01/01 00:00 • Fogos</div></button>
+          <button type="button" class="opt" data-cdp="conf15"><div class="opt-t">🎤 Conferência (15m)</div><div class="opt-s">Moderno • Jovem</div></button>
+          <button type="button" class="opt" data-cdp="banda10"><div class="opt-t">🎸 Entrada da Banda (10s)</div><div class="opt-s">Vai para Cena 1 ao zerar</div></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="ct">Modo de Contagem</h2>
+        <div id="cdModeRow" class="g2">
+          <button type="button" class="opt active" data-cdm="duration"><div class="opt-t">Duração (Timer)</div></button>
+          <button type="button" class="opt" data-cdm="target"><div class="opt-t">Horário Alvo (Data/Hora)</div></button>
+        </div>
+        <div id="cdDurBox" class="g2">
+          <div><div class="cs">Minutos</div><input id="cdMins" type="number" min="0" max="999" value="5" class="inp" /></div>
+          <div><div class="cs">Segundos</div><input id="cdSecs" type="number" min="0" max="59" value="0" class="inp" /></div>
+        </div>
+        <div id="cdTargetBox" style="display:none;">
+          <div class="cs">Data e Hora Alvo</div>
+          <input id="cdTargetDt" type="datetime-local" class="inp" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+          <h2 class="ct">20 Temas Exclusivos do Contador</h2>
+          <button id="btnCdUseStyle" type="button" class="n-btn" style="color:#f5b041;">🎨 Usar Tema da Aba Estilo</button>
+        </div>
+        <div id="cdTCats" class="chips"></div>
+        <div id="cdTGrid" class="g2 sgrid"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="ct">20 Modelos de Relógio</h2>
+        <div id="cdStyleGrid" class="g2 sgrid"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="ct">20 Fontes do Relógio</h2>
+        <div id="cdFontGrid" class="g2 sgrid"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="ct">Tipografia, Distâncias &amp; Opções do Contador</h2>
+        <div class="sl-row"><div class="sl-hd"><span>1. Tamanho do Texto Superior</span><span id="cdTopSzVal" class="sl-val">100%</span></div><input id="cdTopSzSl" type="range" min="50" max="220" step="5" value="100" /></div>
+        <div class="sl-row"><div class="sl-hd"><span>2. Distância do Texto Superior ao Relógio</span><span id="cdTopDistVal" class="sl-val">52px</span></div><input id="cdTopDistSl" type="range" min="0" max="220" step="2" value="52" /></div>
+        <div class="sl-row"><div class="sl-hd"><span>3. Tamanho do Relógio</span><span id="cdClkSzVal" class="sl-val">100%</span></div><input id="cdClkSzSl" type="range" min="50" max="180" step="5" value="100" /></div>
+        <div class="sl-row"><div class="sl-hd"><span>4. Distância do Texto Inferior ao Relógio</span><span id="cdBotDistVal" class="sl-val">58px</span></div><input id="cdBotDistSl" type="range" min="0" max="220" step="2" value="58" /></div>
+        <div class="sl-row"><div class="sl-hd"><span>5. Tamanho do Texto Inferior</span><span id="cdBotSzVal" class="sl-val">100%</span></div><input id="cdBotSzSl" type="range" min="50" max="220" step="5" value="100" /></div>
+        <div><div class="cs">Título Superior</div><input id="cdTitle" type="text" class="inp" value="O CULTO COMEÇA EM" /></div>
+        <div><div class="cs">Subtítulo Inferior</div><input id="cdSub" type="text" class="inp" value="Prepare o seu coração" /></div>
+        <div><div class="cs">Mensagem ao Zerar</div><input id="cdEndMsg" type="text" class="inp" value="SEJAM BEM-VINDOS!" /></div>
+        <div class="sw-row"><div class="sw-txt"><strong>Barra de Progresso</strong></div><button id="swCdProg" type="button" class="sw on"><span class="sw-k"></span></button></div>
+        <div class="sw-row"><div class="sw-txt"><strong>Pulso nos últimos 10s</strong></div><button id="swCdPulse" type="button" class="sw on"><span class="sw-k"></span></button></div>
+        <div class="sw-row"><div class="sw-txt"><strong>Fogos / Confetes ao Zerar</strong></div><button id="swCdFw" type="button" class="sw on"><span class="sw-k"></span></button></div>
+        <div class="sw-row"><div class="sw-txt"><strong>Ir para Cena 1 ao Zerar</strong></div><button id="swCdToLyr" type="button" class="sw"><span class="sw-k"></span></button></div>
+      </div>
+    </section>
+
+    <!-- 5. ABA VS -->
+    <section class="tab-pane" id="tab-vs">
+      <div class="card">
+        <h2 class="ct">Modo VS (Tap-to-Sync)</h2>
+        <input id="vsFile" type="file" accept="audio/*" style="display:none" />
+        <button id="btnLoadVs" type="button" class="btn b-ind">🎵 Carregar Áudio VS (MP3/WAV)</button>
+        <div id="vsAudioName" class="cs">Nenhum áudio carregado.</div>
+        <audio id="vsAudio" controls style="width:100%;height:36px;"></audio>
+        <button id="btnTapSync" type="button" class="btn b-amb">👆 Marcar Cena Atual (Tap-to-Sync)</button>
+        <div class="g3">
+          <button id="btnVsM" type="button" class="btn b-sec">-0.5s</button>
+          <button id="btnVsP" type="button" class="btn b-sec">+0.5s</button>
+          <button id="btnVsClr" type="button" class="btn b-sec" style="color:#fca5a5;">Limpar</button>
+        </div>
+        <button id="btnOpenLiveVs" type="button" class="btn b-eme">● Projetar em VS Sync</button>
+      </div>
+      <div class="card"><h2 class="ct">Tempos por Cena</h2><div id="vsList" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;"></div></div>
+    </section>
+
+    <!-- 6. ABA SETLIST -->
+    <section class="tab-pane" id="tab-setlist">
+      <div class="card">
+        <h2 class="ct">Setlists &amp; Cultos</h2>
+        <div class="row">
+          <select id="slSelect" class="inp"></select>
+          <button id="btnNewSl" type="button" class="btn b-amb" style="width:auto;">+ Novo</button>
+        </div>
+        <div class="g2">
+          <input id="slDate" type="date" class="inp" />
+          <input id="slName" type="text" class="inp" placeholder="Nome do evento" />
+        </div>
+        <input id="slSongTitle" type="text" class="inp" placeholder="Título da música atual..." />
+        <div class="g2">
+          <button id="btnSaveSong" type="button" class="btn b-eme">💾 Salvar Música</button>
+          <button id="btnUpdSong" type="button" class="btn b-sec">↻ Atualizar</button>
+        </div>
+        <div id="slSongs" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
+        <div class="g2">
+          <button id="btnExpJson" type="button" class="btn b-sec">⬇ Backup .json</button>
+          <button id="btnImpJson" type="button" class="btn b-sec">⬆ Restaurar .json</button>
+          <input id="jsonFile" type="file" accept=".json" style="display:none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ABA EXPORTAR -->
+    <section class="tab-pane" id="tab-exportar">
+      <div class="card"><h2 class="ct">7 Resoluções</h2><div id="resGrid" class="g2"></div></div>
+      <div class="card">
+        <h2 class="ct">Exportação &amp; 2ª Tela</h2>
+        <div id="expStatus" class="cs">Escolha o formato para exportar ou projetar.</div>
+        <button id="btnExpWebm" type="button" class="btn b-amb">🎬 Exportar Vídeo (.webm)</button>
+        <div class="g2">
+          <button id="btnExpZip" type="button" class="btn b-ind">📦 PNGs (.zip)</button>
+          <button id="btnExpPptx" type="button" class="btn b-sec">📊 PowerPoint (.pptx)</button>
+        </div>
+        <div class="g2">
+          <button id="btnLiveExp" type="button" class="btn b-red">● Modo Ao Vivo</button>
+          <button id="btnStage2" type="button" class="btn b-eme">🖥️ Abrir 2ª Tela</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODO AO VIVO -->
+  <div id="liveOverlay">
+    <canvas id="liveCanvas" width="1280" height="720"></canvas>
+    <div class="live-hud live-top">
+      <span id="liveBdg" class="live-bdg">Aura Lyric • Cena 1/6</span>
+      <div id="liveModeSeg" class="mode-seg">
+        <button type="button" class="mode-btn active" data-lmode="manual">Manual</button>
+        <button type="button" class="mode-btn" data-lmode="auto">Auto</button>
+        <button type="button" class="mode-btn" data-lmode="vs">VS Sync</button>
+      </div>
+      <div class="row">
+        <button id="btnLive2nd" type="button" class="l-sec-btn">🖥️ Abrir 2ª Tela</button>
+        <button id="btnLiveClose" type="button" class="live-close">✕</button>
+      </div>
+      <div id="liveVsBar" class="live-vs-bar">
+        <div class="row" style="justify-content:space-between;">
+          <button id="btnLiveVsPlay" type="button" class="n-btn" style="background:#f5b041;color:#0b0c14;">▶ Tocar VS</button>
+          <span id="liveVsTime" class="cs" style="color:#fff;font-weight:700;">00:00 / 00:00</span>
+          <button id="btnLiveVsZero" type="button" class="n-btn">⏮ 00:00</button>
+        </div>
+        <input id="liveVsSeek" type="range" min="0" max="100" step="0.1" value="0" />
+      </div>
+    </div>
+    <div class="live-hud live-bot">
+      <div class="live-sec-row">
+        <button id="btnLiveBgOnly" type="button" class="l-sec-btn">Só Fundo (F)</button>
+        <button id="btnLiveBlack" type="button" class="l-sec-btn">Tela Preta (B)</button>
+        <button id="btnLiveRep" type="button" class="l-sec-btn">↻ Repetir (R)</button>
+      </div>
+      <div id="liveCdWrap" style="display:none;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:440px;">
+        <div class="live-gold-row">
+          <button id="btnLiveCdToggle" type="button" class="l-gold-btn">▶ Iniciar</button>
+          <button id="btnLiveCdToLyr" type="button" class="l-gold-btn">🎵 Ir para Letra</button>
+        </div>
+      </div>
+      <div id="liveGoldRow" class="live-gold-row">
+        <button id="btnLivePrev" type="button" class="l-gold-btn">◀ Voltar</button>
+        <button id="btnLivePause" type="button" class="l-gold-btn">⏸ Pausar</button>
+        <button id="btnLiveNext" type="button" class="l-gold-btn">Próxima ▶</button>
+      </div>
+      <div id="livePills" class="live-pills"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* 1. HELPERS ANTI-BUG */
+    const $ = id => document.getElementById(id);
+    const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+    const setVal = (id, v) => { const el = $(id); if (el) el.value = v; };
+    const setTxt = (id, t) => { const el = $(id); if (el) el.textContent = t; };
+    const setHtml = (id, h) => { const el = $(id); if (el) el.innerHTML = h; };
+    const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const fmtSec = s => { s = Math.max(0, Number(s) || 0); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`; };
+    const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const memStore = {};
+    const safeGet = k => { try { return localStorage.getItem(k); } catch (_) { return memStore[k] || null; } };
+    const safeSet = (k, v) => { memStore[k] = v; try { localStorage.setItem(k, v); } catch (_) {} };
+    let toastT = null;
+    function toast(m) { const el = $('toast'); if (!el) return; el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
+
+    const AuraMediaDB = (() => {
+      const mem = new Map(); let dbP = null;
+      const open = () => dbP || (dbP = new Promise(res => {
+        try {
+          if (typeof indexedDB === 'undefined') return res(null);
+          const q = indexedDB.open('AuraMediaDB', 1);
+          q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('media')) q.result.createObjectStore('media'); };
+          q.onsuccess = () => res(q.result); q.onerror = () => res(null);
+        } catch (_) { res(null); }
+      }));
+      return {
+        async put(id, blob) { mem.set(id, blob); try { const db = await open(); if (!db) return; await new Promise(r => { const tx = db.transaction('media', 'readwrite'); tx.objectStore('media').put(blob, id); tx.oncomplete = tx.onerror = r; }); } catch (_) {} },
+        async get(id) { if (mem.has(id)) return mem.get(id); try { const db = await open(); if (!db) return null; return await new Promise(r => { const q = db.transaction('media', 'readonly').objectStore('media').get(id); q.onsuccess = () => { if (q.result) mem.set(id, q.result); r(q.result || null); }; q.onerror = () => r(null); }); } catch (_) { return null; } },
+        async del(id) { mem.delete(id); try { const db = await open(); if (!db) return; await new Promise(r => { const tx = db.transaction('media', 'readwrite'); tx.objectStore('media').delete(id); tx.oncomplete = tx.onerror = r; }); } catch (_) {} }
+      };
+    })();
+
+    let bc = null;
+    try { if (typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel('aura-lyric-stage'); } catch (_) {}
+    const isStageOnly = (() => { try { return new URLSearchParams(location.search).get('stage') === '1'; } catch (_) { return false; } })();
+
+    /* 2. CATÁLOGOS */
+    const PRESETS = [
+      { id: 'rei', title: 'Rei da Glória', sub: 'Glória Shekinah', th: 0, lyrics: '*SANTO* é o *Senhor*\nToda a terra canta a Tua *glória*\n\nEu levanto |minhas mãos| ao *Rei*\nPara adorar o Teu *nome*\n\n*Digno* de toda honra\n*Digno* de todo louvor\n\nA Tua *graça* me basta, *Senhor*\nTeu *amor* nunca falha\n\n*Aleluia*, *Aleluia*\nReina para sempre, *Jesus*\n\n*Glória* ao *Rei* da *Glória*' },
+      { id: 'santo', title: 'Santo, Santo, Santo', sub: 'Trono de Luz', th: 1, lyrics: '*Santo*, *Santo*, *Santo* é o *Senhor*\nToda a criação canta ao |Rei|\n\nOs céus proclamam a Tua *glória*\n*Digno* és de receber o *louvor*\n\nPara sempre *reinarás*, *Jesus*' },
+      { id: 'bondade', title: 'Bondade de Deus', sub: 'Alvorada Dourada', th: 2, lyrics: 'Te amo, *Deus*, Tua *graça* nunca falha\nTodos os dias eu estou em Tuas |mãos|\n\nDesde quando me levanto até eu me deitar\nEu cantarei da *bondade* de *Deus*\n\nÉs *fiel* em todo tempo\nEm todo tempo Tu és tão, tão *bom*' },
+      { id: 'quao', title: 'Quão Grande é o Meu Deus', sub: 'Céu Estrelado', th: 10, lyrics: 'Quão *grande* é o meu *Deus*\nCantarei quão |grande| é o meu *Deus*\n\nE todos hão de ver\nQuão *grande* é o meu *Deus*\n\n*Nome* sobre todo *nome*\n*Digno* de todo *louvor*' },
+      { id: 'aclame', title: 'Aclame ao Senhor', sub: 'Cruz & Graça', th: 3, lyrics: 'Meu *Jesus*, *Salvador*\nOutro igual não há\n\nTodos os dias quero *louvar*\nAs maravilhas de Teu |amor|\n\nAclame ao *Senhor* toda a terra e cantemos\n*Poder*, *majestade* e *louvores* ao *Rei*' }
+    ];
+
+    const THEMES = [
+      ['Glória Shekinah','#3b1d5e','#090414','#f5b041','rays'],['Trono de Luz','#581c87','#0f0524','#fde047','rays'],
+      ['Alvorada Dourada','#b45309','#1c0802','#fef08a','rays'],['Cruz & Graça','#7f1d1d','#0d0202','#fca5a5','cross'],
+      ['Tua Presença','#1e1b4b','#09071a','#c084fc','aurora'],['Intimidade','#4c1d95','#0a071c','#f472b6','stars'],
+      ['Cordeiro Santo','#334155','#020617','#e2e8f0','stars'],['Aliança Eterna','#1e293b','#020617','#fbbf24','stars'],
+      ['Avivamento','#b91c1c','#1c0505','#fde047','embers'],['Altar Vivo','#7c2d12','#120303','#fdba74','embers'],
+      ['Céu Estrelado','#0f172a','#020617','#fde68a','stars'],['Monte Sião','#064e3b','#01140f','#34d399','waves'],
+      ['Céu Profundo','#1e3a8a','#020617','#60a5fa','stars'],['Águas Vivas','#0e7490','#02151f','#67e8f9','waves'],
+      ['Céu Aberto','#1d4ed8','#091538','#93c5fd','aurora'],['Aurora Celestial','#0f766e','#060714','#5eead4','aurora'],
+      ['Rio de Deus','#0369a1','#021829','#7dd3fc','waves'],['Promessa Fiel','#1e40af','#051526','#fbbf24','aurora'],
+      ['Jardim da Graça','#065f46','#02140d','#a7f3d0','stars'],['Coluna de Fogo','#9a3412','#140401','#fb923c','embers'],
+      ['Ouro Celestial','#92400e','#1a0900','#fcd34d','rays'],['Leão de Judá','#92400e','#170800','#f59e0b','rays'],
+      ['Minimal Gold','#18181b','#000000','#f5b041','stars'],['Glass Night','#1e293b','#020617','#38bdf8','aurora'],
+      ['Ultra Contraste','#0f172a','#000000','#fde047','none'],['Preto Puro LED','#000000','#000000','#f5b041','none'],
+      ['Cinema Noir','#27272a','#09090b','#e4e4e7','stars'],['Tempestade','#1e293b','#020617','#93c5fd','rays'],
+      ['Chama Eterna','#9a3412','#140401','#fb923c','embers'],['Poder do Alto','#b45309','#1f0d02','#fef08a','rays'],
+      ['Cyber Worship','#312e81','#020617','#22d3ee','grid'],['Vapor Louvor','#701a75','#09051a','#f472b6','waves'],
+      ['Neon Pulse','#4c1d95','#000000','#a855f7','pulse'],['Prism Glow','#1e1b4b','#09071a','#f472b6','aurora'],
+      ['Vento Impetuoso','#991b1b','#090414','#f97316','aurora'],['Laser Stage','#0f172a','#020617','#38bdf8','rays'],
+      ['Noite de Natal','#14532d','#021208','#fbbf24','snow'],['Natal Dourado','#78350f','#1a0900','#fde047','snow'],
+      ['Réveillon','#1e1b4b','#020617','#fde047','fireworks'],['Virada Dourada','#713f12','#0a0501','#fef08a','fireworks'],
+      ['Páscoa Túmulo','#9a3412','#140602','#fde047','rays'],['Ressurreição','#b45309','#1f0d02','#fef08a','rays'],
+      ['Sexta da Paixão','#450a0a','#080101','#f87171','cross'],['Santa Ceia','#581c87','#140224','#f5b041','cross'],
+      ['Congresso Fogo','#6d28d9','#0f0524','#22d3ee','fireworks'],['Dia das Mães','#831843','#1a020c','#f9a8d4','petals'],
+      ['Dia dos Pais','#1e3a8a','#020617','#93c5fd','rays'],['Dia da Família','#065f46','#021c14','#fde68a','aurora'],
+      ['Culto Kids','#0284c7','#0f172a','#fde047','confetti'],['Batismo Águas','#0369a1','#021829','#7dd3fc','waves']
+    ].map((t, i) => ({ id: 't' + i, name: t[0], c0: t[1], c1: t[2], hc: t[3], kind: t[4], tc: '#ffffff' }));
+
+    const CD_THEMES = [
+      ['cd0','Natal Luz','festivos','🎄','#991b1b','#140303','#fde047','snow'],
+      ['cd1','Noite Feliz','festivos','🌟','#1e3a8a','#020617','#fcd34d','star_guide'],
+      ['cd2','Virada do Ano','festivos','🎆','#422006','#000000','#fde047','fireworks'],
+      ['cd3','Ano Novo Neon','festivos','🥂','#4c1d95','#050214','#22d3ee','confetti'],
+      ['cd4','Páscoa — Ele Vive!','festivos','🌅','#b45309','#1c0802','#fef08a','rays'],
+      ['cd5','Dia das Mães','festivos','💐','#9d174d','#1a020c','#fbcfe8','petals'],
+      ['cd6','Dia dos Pais','festivos','👔','#1e3a8a','#020617','#f5b041','rays'],
+      ['cd7','Dia das Crianças','festivos','🎈','#0284c7','#1e1b4b','#fde047','confetti'],
+      ['cd8','Glória Shekinah','culto','✨','#3b1d5e','#090414','#f5b041','rays'],
+      ['cd9','Adoração Profunda','culto','💜','#4c1d95','#070514','#c084fc','aurora'],
+      ['cd10','Fogo do Espírito','culto','🔥','#b91c1c','#1c0505','#fde047','embers'],
+      ['cd11','Céus Abertos','culto','☁️','#1d4ed8','#071029','#7dd3fc','waves'],
+      ['cd12','Trono de Graça','culto','👑','#78350f','#140800','#fcd34d','stars'],
+      ['cd13','Conferência Jovem','culto','⚡','#6d28d9','#090414','#22d3ee','grid'],
+      ['cd14','Santa Ceia','culto','🍷','#7f1d1d','#14020a','#fbbf24','cross'],
+      ['cd15','Minimalista Dark','modernos','⬛','#27272a','#09090b','#f5b041','minimal'],
+      ['cd16','Cyber Grid','modernos','💠','#312e81','#000000','#38bdf8','grid'],
+      ['cd17','Aurora Boreal','modernos','🌠','#0f766e','#040612','#5eead4','aurora'],
+      ['cd18','Galáxia 3D','modernos','🌌','#1e1b4b','#020617','#e879f9','orbits'],
+      ['cd19','Sunset Synthwave','modernos','🌆','#9d174d','#090418','#fb923c','pulse']
+    ].map(r => ({ id: r[0], name: r[1], cat: r[2], ico: r[3], c0: r[4], c1: r[5], hc: r[6], kind: r[7], tc: '#ffffff' }));
+
+    const CD_STYLES = [
+      ['modern','1. Moderno Clean'],['ring','2. Anel Circular'],['cards','3. Blocos / Cards'],['giant','4. Gigante Impacto'],
+      ['flip','5. Flip Retrô'],['led','6. Digital LED'],['neon','7. Tubo Neon'],['glass','8. Glassmorphism'],
+      ['double_ring','9. Arco Duplo Orbital'],['gold_frame','10. Moldura Dourada'],['minimal','11. Minimalista Fino'],['pills','12. Pílulas Arredondadas'],
+      ['scoreboard','13. Placar Esportivo'],['tech_bar','14. Barra Tech Lateral'],['circles','15. Círculos Individuais'],['underline','16. Sublinhado Elegante'],
+      ['outline','17. Contorno Vazado'],['cinema','18. Faixa Cinematográfica'],['diamond','19. Geométrico / Diamante'],['holo','20. Holograma Cyber']
+    ];
+
+    const CD_FONTS = [
+      'Orbitron','Bebas Neue','Oswald','Montserrat','Anton','Rajdhani','Share Tech Mono','Space Mono','Teko','Righteous',
+      'Cinzel','Playfair Display','Russo One','Chakra Petch','Audiowide','Archivo Black','Barlow Condensed','JetBrains Mono','Oxanium','Syne'
+    ];
+
+    const P_FONTS = ['Cinzel','Montserrat','Playfair Display','Poppins','Inter','Raleway','Outfit','Plus Jakarta Sans','Manrope','DM Sans','Nunito','Rubik','Quicksand','Work Sans','Lato','Open Sans','Cormorant Garamond','Merriweather','Lora','Libre Baskerville','EB Garamond','Prata','Bodoni Moda','Marcellus','Spectral','Crimson Pro','Cardo','Bitter','Bebas Neue','Oswald','Anton','Archivo Black','Righteous','Abril Fatface','Barlow Condensed','Fjalla One','Staatliches','Teko','League Spartan','Titan One','Orbitron','Exo 2','Rajdhani','Audiowide','Space Grotesk','Syne','Michroma','Oxanium','Chakra Petch','Syncopate'];
+    const H_FONTS = ['Great Vibes','Dancing Script','Pacifico','Alex Brush','Allura','Parisienne','Tangerine','Sacramento','Pinyon Script','Italianno','Herr Von Muellerhoff','Petit Formal Script','Rouge Script','Monsieur La Doulaise','Marck Script','Niconne','Kaushan Script','Yellowtail','Caveat','Satisfy','Courgette','Permanent Marker','Rock Salt','Kalam','Damion','Leckerli One','Shadows Into Light','Indie Flower','Amatic SC','Patrick Hand','Architects Daughter','Handlee','Nothing You Could Do','Reenie Beanie','Homemade Apple','Bad Script','Gloria Hallelujah','Covered By Your Grace','Lobster','Lobster Two','Berkshire Swash','Yesteryear','Oleo Script','Cookie','Grand Hotel','Sofia','Norican','Sriracha','Merienda','Charm'];
+    const LOADED_FONTS = new Set(['Cinzel','Montserrat','Playfair Display','Great Vibes']);
+    function loadGoogleFont(fam) {
+      if (!fam || LOADED_FONTS.has(fam)) return;
+      LOADED_FONTS.add(fam);
+      try {
+        const l = document.createElement('link'); l.rel = 'stylesheet';
+        l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, '+')}:wght@400;700&display=swap`;
+        document.head.appendChild(l);
+      } catch (_) {}
+    }
+
+    const EFFECTS = [['gold','Brilho Dourado'],['neon','Neon'],['shadow3d','Sombra 3D'],['outline','Contorno'],['clean','Sombra Suave'],['fire','Fogo'],['ice','Gelo'],['silver','Prata'],['halo','Halo'],['rainbow','Arco-Íris'],['double','Dupla Borda'],['glitch','Glitch RGB'],['retro','Retrô'],['glass','Vidro'],['box','Box'],['brush','Pincel'],['underline','Sublinhado'],['bevel','Relevo'],['holo','Holográfico'],['stamp','Carimbo']];
+    const MOTIONS = [['wordPop','Pop Palavra'],['rise','Subir Suave'],['zoomIn','Zoom In'],['slideL','Deslizar Esq.'],['slideR','Deslizar Dir.'],['float','Flutuar'],['wave','Onda'],['drop','Queda'],['blur','Fade'],['reveal','Revelação'],['pulse','Pulso'],['zoomHit','Zoom Impacto'],['spread','Abertura'],['bounce','Elástico'],['spin','Giro'],['flip','Flip'],['cascade','Cascata'],['type','Máquina'],['breathe','Respiração'],['beat','Batida']];
+    const RESOLUTIONS = [['16:9-hd','16:9 HD',1280,720],['16:9-fhd','16:9 Full HD',1920,1080],['16:9-4k','16:9 4K UHD',3840,2160],['9:16','9:16 Vertical',1080,1920],['1:1','1:1 Quadrado',1080,1080],['4:3','4:3 Clássico',1024,768],['21:9','21:9 Ultrawide',2560,1080]];
+
+    /* 3. ESTADO GLOBAL */
+    const DEF_ST = { fontScale: 100, hiFontScale: 1.35, lineSpacing: 1.0, vertFontScale: 115, vertPos: 'inline', vDist: 18, vAng: -90 };
+    const S = {
+      scenes: [], presetId: 'rei', scIdx: 0, elMs: 0, playing: true,
+      thId: 't0', thCat: 'all', customThemes: [], actCtId: null,
+      bgType: null, bgUrl: null, bgBlob: null, bgFileName: '', bgMediaId: null,
+      bgDim: 35, bgBlur: 0, bgSpeed: 1, bgVideo: null, bgImg: null,
+      pFont: 'Cinzel', hFont: 'Great Vibes', ...DEF_ST, styleScope: 'all', sceneOverrides: {},
+      amHi: true, amVert: true, amInt: 'equilibrado', linesPerSlide: 2,
+      fxId: 'gold', moId: 'wordPop', dur: 5, resId: '16:9-hd', cw: 1280, ch: 720,
+      chromaMode: 'off', holyrics: false, vsTimes: [], vsHasAudio: false,
+      setlists: [], actSlId: null, actSongId: null, songTitle: 'Rei da Glória',
+      liveOpen: false, liveMode: 'manual', livePaused: false, liveBgOnly: false, liveBlack: false,
+      hudTimer: null, seekingVs: false,
+      cd: {
+        active: false, mode: 'duration', totalMs: 300000, remMs: 300000, running: false, finished: false, targetTs: 0,
+        title: 'O CULTO COMEÇA EM', sub: 'Prepare o seu coração', endMsg: 'SEJAM BEM-VINDOS!',
+        toLyricsOnEnd: false, style: 'modern', font: 'Montserrat', themeId: 'cd8', themeCat: 'all',
+        topSz: 100, clkSz: 100, botSz: 100, topDist: 52, botDist: 58, showProg: true, pulse10: true, fireworks: true,
+        lastSec: -1, pulseAnim: 0, confetti: []
+      }
+    };
+    const BG_PTS = Array.from({ length: 44 }, (_, i) => ({ x: (i * 0.6180339) % 1, y: (i * 0.381966) % 1, r: 1.5 + (i % 4), sp: 0.015 + (i % 6) * 0.008, ph: i * 1.3 }));
+
+    function getEffStyle(idx) {
+      const ov = (S.sceneOverrides && S.sceneOverrides[idx]) || {};
+      return {
+        fontScale: typeof ov.fontScale === 'number' ? ov.fontScale : S.fontScale,
+        hiFontScale: typeof ov.hiFontScale === 'number' ? ov.hiFontScale : S.hiFontScale,
+        lineSpacing: typeof ov.lineSpacing === 'number' ? ov.lineSpacing : S.lineSpacing,
+        vertFontScale: typeof ov.vertFontScale === 'number' ? ov.vertFontScale : S.vertFontScale,
+        vertPos: ov.vertPos || S.vertPos,
+        vDist: typeof ov.vDist === 'number' ? ov.vDist : S.vDist,
+        vAng: typeof ov.vAng === 'number' ? ov.vAng : S.vAng
+      };
+    }
+    function setStyleProp(k, v) {
+      if (S.styleScope === 'slide') {
+        if (!S.sceneOverrides[S.scIdx]) S.sceneOverrides[S.scIdx] = {};
+        S.sceneOverrides[S.scIdx][k] = v;
+      } else {
+        S[k] = v;
+        if (S.sceneOverrides[S.scIdx] && k in S.sceneOverrides[S.scIdx]) {
+          delete S.sceneOverrides[S.scIdx][k];
+          if (!Object.keys(S.sceneOverrides[S.scIdx]).length) delete S.sceneOverrides[S.scIdx];
+        }
+      }
+      syncStyleUI(); broadcastState();
+    }
+
+    /* 4. PARSER, AUTO-MARCAR & FORMATAÇÃO */
+    const WORSHIP = new Set(['deus','jesus','cristo','senhor','espirito','espírito','santo','gloria','glória','rei','cruz','graca','graça','amor','pai','vida','luz','fogo','poder','trono','aleluia','sangue','salvador','eterno','ceu','céu','adorar','louvor','forca','força','milagre','vitoria','vitória','honra','digno','cordeiro','paz','fe','fé','bondade','fiel','reina','exaltado']);
+    function autoMark(txt) {
+      const clean = String(txt || '').replace(/[*|]/g, '');
+      if (!S.amHi && !S.amVert) return clean;
+      const maxM = S.amInt === 'sutil' ? 1 : (S.amInt === 'intenso' ? 3 : 2);
+      const vEvery = S.amInt === 'sutil' ? 3 : (S.amInt === 'intenso' ? 1 : 2);
+      return clean.split(/\n\s*\n/).map((blk, bi) => {
+        const lines = blk.split('\n'), cands = [];
+        lines.forEach((l, li) => l.split(/(\s+)/).forEach((tk, ti) => {
+          const n = tk.toLowerCase().replace(/[^a-záàâãéèêíïóôõöúç]/gi, '');
+          if (WORSHIP.has(n)) cands.push({ li, ti, sc: 100 + n.length });
+          else if (n.length >= 6) cands.push({ li, ti, sc: n.length });
+        }));
+        cands.sort((a, b) => b.sc - a.sc);
+        const map = new Map();
+        cands.slice(0, maxM).forEach((c, idx) => {
+          const k = `${c.li}:${c.ti}`;
+          if (S.amVert && bi % vEvery === 0 && idx === 0) map.set(k, 'v');
+          else if (S.amHi) map.set(k, 'h');
+        });
+        return lines.map((l, li) => l.split(/(\s+)/).map((tk, ti) => {
+          const mk = map.get(`${li}:${ti}`); if (!mk) return tk;
+          const m = tk.match(/^([^a-zA-ZÀ-ÿ]*)([a-zA-ZÀ-ÿ-]+)([^a-zA-ZÀ-ÿ]*)$/);
+          if (!m) return mk === 'v' ? `|${tk}|` : `*${tk}*`;
+          return mk === 'v' ? `${m[1]}|${m[2]}|${m[3]}` : `${m[1]}*${m[2]}*${m[3]}`;
+        }).join('')).join('\n');
+      }).join('\n\n');
+    }
+
+    function reformatByLines(raw, n) {
+      const k = Math.max(1, parseInt(n, 10) || 2);
+      const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n')
+        .map(l => l.replace(/\[\d{1,3}:\d{2}(?:\.\d{1,3})?\]/g, '').trim())
+        .filter(l => l && !/^\[(ti|ar|al|by|offset|length):/i.test(l));
+      const out = [];
+      for (let i = 0; i < lines.length; i += k) out.push(lines.slice(i, i + k).join('\n'));
+      return out.join('\n\n');
+    }
+
+    function parseLyrics(raw) {
+      const blocks = String(raw || '').replace(/\r\n?/g, '\n').trim().split(/\n\s*\n+/).filter(b => b.trim());
+      if (!blocks.length) return [{ raw: 'Aura Lyric', lines: [[{ t: 'Aura Lyric', h: false, v: false }]], verts: [] }];
+      return blocks.map(blk => {
+        const verts = [];
+        const lines = blk.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+          const tks = [], re = /(\*[^*]+\*|\|[^|]+\||[^*|]+)/g; let m;
+          while ((m = re.exec(line)) !== null) {
+            const s = m[0];
+            if (s.startsWith('|') && s.endsWith('|')) { const v = s.slice(1, -1).trim(); if (v) { verts.push(v); tks.push({ t: v, h: true, v: true }); } }
+            else if (s.startsWith('*') && s.endsWith('*')) s.slice(1, -1).split(/\s+/).filter(Boolean).forEach(w => tks.push({ t: w, h: true, v: false }));
+            else s.split(/\s+/).filter(Boolean).forEach(w => tks.push({ t: w, h: false, v: false }));
+          }
+          return tks;
+        }).filter(l => l.length);
+        return { raw: blk.replace(/[*|]/g, '').replace(/\n/g, ' '), lines, verts };
+      }).filter(sc => sc.lines.length || sc.verts.length);
+    }
+
+    /* 5. BUSCA ONLINE (LRCLIB + FALLBACK LYRICS.OVH, ÍNDICE 0 SEGURO) */
+    let searchResults = [];
+    function parseLrc(lrc) {
+      const out = [];
+      String(lrc || '').replace(/\r\n?/g, '\n').split('\n').forEach(l => {
+        const m = l.trim().match(/^\[(\d{1,3}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)$/);
+        if (m && m[4].trim() && !/^\[(ti|ar|al):/i.test(l.trim())) {
+          out.push({ t: Number((parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (m[3] ? parseInt(m[3].padEnd(3, '0'), 10) / 1000 : 0)).toFixed(2)), txt: m[4].trim() });
+        }
+      });
+      return out;
+    }
+    function sanitizeResult(r) {
+      if (!r || r.instrumental === true) return null;
+      const synced = parseLrc(r.syncedLyrics || '');
+      let plain = (r.plainLyrics || '').trim();
+      if (!plain && synced.length) plain = synced.map(x => x.txt).join('\n');
+      const lines = plain.replace(/\r\n?/g, '\n').split('\n').map(l => l.replace(/\[\d{1,3}:\d{2}(?:\.\d{1,3})?\]/g, '').trim()).filter(l => l && !/^\[(ti|ar|al|by|offset):/i.test(l));
+      const joined = lines.join('\n');
+      if (lines.length < 2 && joined.length < 15) return null;
+      return { title: (r.trackName || r.name || 'Sem título').trim(), artist: (r.artistName || 'Artista').trim(), plain: joined, synced };
+    }
+    function applyImported(raw, title, vsTimes, preFmt) {
+      const txt = autoMark(preFmt ? raw : reformatByLines(raw, S.linesPerSlide));
+      setVal('lyricsIn', txt);
+      if (title) { S.songTitle = title; setVal('slSongTitle', title); }
+      S.scenes = parseLyrics(txt); S.scIdx = 0; S.elMs = 0; S.sceneOverrides = {};
+      S.vsTimes = Array.isArray(vsTimes) ? vsTimes : []; S.cd.active = false;
+      syncCdUI(); syncSceneUI(); renderVsList(); broadcastState();
+      toast(`"${title || 'Letra'}" aplicada (${S.scenes.length} cenas)!`);
+    }
+    async function searchOnline() {
+      const q = (($('srInput') && $('srInput').value) || '').trim();
+      if (!q) { toast('Digite o nome da música.'); return; }
+      setTxt('srStatus', 'Buscando...'); setHtml('srList', '');
+      if ($('btnClearSearch')) $('btnClearSearch').style.display = 'inline-block';
+      searchResults = [];
+      try {
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
+        if (res.ok) { const d = await res.json(); if (Array.isArray(d)) searchResults = d.map(sanitizeResult).filter(Boolean).slice(0, 15); }
+      } catch (_) {}
+      if (!searchResults.length && q.includes('-')) {
+        const [ar, ti] = q.split('-').map(s => s.trim());
+        try {
+          const r2 = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(ar)}/${encodeURIComponent(ti)}`);
+          if (r2.ok) { const d2 = await r2.json(); const it = sanitizeResult({ trackName: ti, artistName: ar, plainLyrics: d2.lyrics }); if (it) searchResults.push(it); }
+        } catch (_) {}
+      }
+      if (!searchResults.length) { setTxt('srStatus', 'Nenhuma letra encontrada.'); return; }
+      setTxt('srStatus', `${searchResults.length} resultado(s) encontrado(s):`);
+      setHtml('srList', searchResults.map((it, idx) => `
+        <div class="sr-card">
+          <div class="sr-top"><div><div class="sr-ti">${esc(it.title)}</div><div class="sr-ar">${esc(it.artist)}</div></div><span class="sr-bdg${it.synced.length ? ' sync' : ''}">${it.synced.length ? 'Sincronizada' : 'Letra'}</span></div>
+          <div class="sr-acts">
+            <button type="button" class="n-btn" style="background:#f5b041;color:#0b0c14;" data-act="use" data-idx="${idx}">Usar Letra</button>
+            ${it.synced.length ? `<button type="button" class="n-btn" style="background:#10b981;color:#052e16;" data-act="vs" data-idx="${idx}">Usar + VS</button>` : ''}
+            <button type="button" class="n-btn" data-act="prev" data-idx="${idx}">Prévia</button>
+          </div>
+          <div id="srPrev_${idx}" class="sr-prev">${esc(it.plain.slice(0, 600))}</div>
+        </div>`).join(''));
+    }
+
+    /* 6. RENDERIZADOR CANVAS 2D (60FPS BLINDADO) */
+    function drawBg(ctx, w, h, th, t, ignoreCustom) {
+      ctx.save();
+      if (S.chromaMode === 'green') { ctx.fillStyle = '#00b140'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; }
+      if (S.chromaMode === 'blue') { ctx.fillStyle = '#0047bb'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; }
+      if (S.holyrics) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; }
+
+      const sc = Math.min(w, h) / 720;
+      const parts = (col, spM, szM, rise) => {
+        for (const p of BG_PTS) {
+          const px = ((p.x + Math.sin(t * 0.45 + p.ph) * 0.03 + 1) % 1) * w;
+          const py = ((p.y + (rise ? -1 : 1) * t * p.sp * spM + 10) % 1) * h;
+          ctx.globalAlpha = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2 + p.ph));
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, Math.max(1.5, p.r * szM * sc), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      };
+
+      const hasV = !ignoreCustom && S.bgType === 'video' && S.bgVideo && S.bgVideo.readyState >= 2 && S.bgVideo.videoWidth > 0;
+      const hasI = !ignoreCustom && S.bgType === 'image' && S.bgImg && S.bgImg.complete && S.bgImg.naturalWidth > 0;
+      if (hasV || hasI) {
+        const src = hasV ? S.bgVideo : S.bgImg;
+        const sw = hasV ? src.videoWidth : src.naturalWidth, sh = hasV ? src.videoHeight : src.naturalHeight;
+        const k = Math.max(w / sw, h / sh), dw = sw * k, dh = sh * k;
+        ctx.save(); if (S.bgBlur > 0 && 'filter' in ctx) ctx.filter = `blur(${S.bgBlur}px)`;
+        ctx.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        ctx.restore();
+        if (S.bgDim > 0) { ctx.fillStyle = `rgba(0,0,0,${clamp(S.bgDim / 100, 0, 0.85)})`; ctx.fillRect(0, 0, w, h); }
+        ctx.restore(); return;
+      }
+
+      const g = ctx.createRadialGradient(w * (0.5 + Math.sin(t * 0.25) * 0.07), h * 0.45, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+      g.addColorStop(0, th.c0); g.addColorStop(1, th.c1);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+      if (th.kind === 'rays') {
+        ctx.save(); ctx.translate(w * 0.5, h * 0.32); ctx.rotate(t * 0.06);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          ctx.fillStyle = 'rgba(255,255,255,0.06)';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-w * 0.045, Math.max(w, h)); ctx.lineTo(w * 0.045, Math.max(w, h)); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore(); parts(th.hc, 0.5, 1.0, true);
+      } else if (th.kind === 'waves') {
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath(); const by = h * (0.6 + i * 0.12); ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += Math.max(24, w / 24)) ctx.lineTo(x, by + Math.sin(x * 0.004 + t * (0.8 + i * 0.3)) * 24 * sc);
+          ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
+        }
+        parts(th.hc, 0.4, 0.9, true);
+      } else if (th.kind === 'embers') { parts('#fb923c', 1.4, 1.3, true); parts('#fde047', 1.0, 0.8, true); }
+      else if (th.kind === 'snow') { parts('#ffffff', 0.9, 1.25, false); }
+      else if (th.kind === 'cross') {
+        ctx.fillStyle = 'rgba(255,255,255,0.07)'; const cw = 36 * sc, ch = 250 * sc;
+        ctx.fillRect(w * 0.5 - cw / 2, h * 0.18, cw, ch); ctx.fillRect(w * 0.5 - ch * 0.36, h * 0.3, ch * 0.72, cw);
+        parts(th.hc, 0.45, 0.9, true);
+      } else if (th.kind === 'fireworks') {
+        for (let i = 0; i < 3; i++) {
+          const ft = (t * 0.65 + i * 0.33) % 1, fx = w * (0.22 + i * 0.28), fy = h * (0.28 + (i % 2) * 0.18);
+          ctx.globalAlpha = (1 - ft) * 0.65; ctx.strokeStyle = i === 1 ? '#fde047' : th.hc; ctx.lineWidth = 2 * sc;
+          for (let a = 0; a < 10; a++) { const ang = (a / 10) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(fx + Math.cos(ang) * ft * 35 * sc, fy + Math.sin(ang) * ft * 35 * sc); ctx.lineTo(fx + Math.cos(ang) * ft * 115 * sc, fy + Math.sin(ang) * ft * 115 * sc); ctx.stroke(); }
+        }
+        ctx.globalAlpha = 1; parts('#ffffff', 0.5, 0.9, true);
+      } else if (th.kind === 'star_guide') {
+        parts('#ffffff', 0.85, 1.15, false);
+        ctx.save(); ctx.translate(w * 0.5, h * 0.18); ctx.fillStyle = '#fde68a'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 28 * sc;
+        ctx.beginPath(); ctx.arc(0, 0, 10 * sc, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      } else if (th.kind === 'petals') {
+        for (const p of BG_PTS) {
+          ctx.save(); ctx.translate(((p.x + Math.sin(t * 0.7 + p.ph) * 0.06 + 1) % 1) * w, ((p.y + t * p.sp * 0.75 + 10) % 1) * h);
+          ctx.rotate(t + p.ph); ctx.globalAlpha = 0.45; ctx.fillStyle = th.hc;
+          ctx.beginPath(); ctx.ellipse(0, 0, (4 + p.r) * sc, (2 + p.r * 0.4) * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+      } else if (th.kind === 'confetti') {
+        const cols = ['#fde047','#38bdf8','#f472b6','#34d399','#fb923c','#fff'];
+        BG_PTS.forEach((p, idx) => {
+          ctx.save(); ctx.translate(((p.x + Math.sin(t * 0.8 + p.ph) * 0.05 + 1) % 1) * w, ((p.y + t * p.sp * 1.1 + 10) % 1) * h);
+          ctx.rotate(t * 2 + p.ph); ctx.globalAlpha = 0.7; ctx.fillStyle = cols[idx % cols.length]; ctx.fillRect(-4 * sc, -2.5 * sc, 8 * sc, 5 * sc); ctx.restore();
+        });
+      } else if (th.kind === 'grid') {
+        ctx.strokeStyle = 'rgba(34,211,238,0.14)'; ctx.lineWidth = 1.5 * sc; const step = 64 * sc, off = (t * 28 * sc) % step;
+        for (let x = 0; x <= w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = off; y <= h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        parts(th.hc, 0.7, 1.0, true);
+      } else if (th.kind === 'orbits') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1.5 * sc;
+        for (let i = 1; i <= 3; i++) { ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.5, w * 0.16 * i, h * 0.14 * i, t * 0.12 * (i % 2 ? 1 : -1), 0, Math.PI * 2); ctx.stroke(); }
+        parts(th.hc, 0.45, 1.0, true);
+      } else if (th.kind === 'pulse') {
+        for (let i = 0; i < 3; i++) { const rp = (t * 0.45 + i * 0.33) % 1; ctx.globalAlpha = (1 - rp) * 0.35; ctx.strokeStyle = th.hc; ctx.lineWidth = 3 * sc; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, rp * Math.max(w, h) * 0.48, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.globalAlpha = 1; parts(th.hc, 0.6, 0.9, true);
+      } else if (th.kind === 'minimal') {
+        ctx.strokeStyle = 'rgba(245,176,65,0.22)'; ctx.lineWidth = 1.5 * sc; ctx.strokeRect(w * 0.04, h * 0.06, w * 0.92, h * 0.88);
+      } else if (th.kind !== 'none') { parts(th.hc, 0.35, 1.0, true); }
+      ctx.restore();
+    }
+
+    function drawWord(ctx, text, x, y, fontStr, col, isHigh, fx, t, sc) {
+      ctx.save(); ctx.font = fontStr; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (fx === 'neon') { ctx.shadowColor = col; ctx.shadowBlur = 20 * sc; ctx.fillStyle = '#fff'; ctx.fillText(text, x, y); ctx.fillStyle = col; ctx.fillText(text, x, y); }
+      else if (fx === 'gold' && isHigh) {
+        const g = ctx.createLinearGradient(x, y - 26 * sc, x, y + 26 * sc); g.addColorStop(0, '#fff7cc'); g.addColorStop(0.5, '#f5b041'); g.addColorStop(1, '#b45309');
+        ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 12 * sc; ctx.fillStyle = g; ctx.fillText(text, x, y);
+      } else if (fx === 'outline' || fx === 'double') {
+        ctx.lineWidth = 4 * sc; ctx.strokeStyle = '#000'; ctx.strokeText(text, x, y); ctx.fillStyle = col; ctx.fillText(text, x, y);
+      } else if (fx === 'shadow3d') {
+        ctx.fillStyle = 'rgba(0,0,0,0.65)'; for (let d = 1; d <= 4; d++) ctx.fillText(text, x + d * sc, y + d * sc);
+        ctx.fillStyle = col; ctx.fillText(text, x, y);
+      } else if (fx === 'glitch') {
+        const o = Math.sin(t * 18) * 3 * sc; ctx.fillStyle = 'rgba(34,211,238,0.8)'; ctx.fillText(text, x - o, y); ctx.fillStyle = 'rgba(244,63,94,0.8)'; ctx.fillText(text, x + o, y); ctx.fillStyle = col; ctx.fillText(text, x, y);
+      } else {
+        ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 10 * sc; ctx.shadowOffsetY = 3 * sc; ctx.fillStyle = col; ctx.fillText(text, x, y);
+      }
+      ctx.restore();
+    }
+
+    function fmtCd(ms) {
+      const sTot = Math.max(0, Math.ceil(ms / 1000));
+      const d = Math.floor(sTot / 86400), h = Math.floor((sTot % 86400) / 3600), m = Math.floor((sTot % 3600) / 60), s = sTot % 60;
+      const p2 = n => String(n).padStart(2, '0'), parts = [];
+      if (d > 0) parts.push({ v: p2(d), l: 'DIAS' });
+      if (d > 0 || h > 0) parts.push({ v: p2(h), l: 'HORAS' });
+      parts.push({ v: p2(m), l: 'MIN' }, { v: p2(s), l: 'SEG' });
+      return { text: d > 0 ? `${d}d ${p2(h)}:${p2(m)}:${p2(s)}` : (h > 0 ? `${p2(h)}:${p2(m)}:${p2(s)}` : `${p2(m)}:${p2(s)}`), parts, sTot };
+    }
+
+    function spawnConfetti() {
+      const cols = ['#f5b041','#fde047','#fff','#c084fc','#38bdf8','#fb7185','#34d399'];
+      S.cd.confetti = Array.from({ length: 100 }, (_, i) => {
+        const a = Math.random() * Math.PI * 2, sp = 140 + Math.random() * 400;
+        return { x: 0.5 + (Math.random() - 0.5) * 0.4, y: 0.45, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 150, r: 3 + Math.random() * 5, col: cols[i % cols.length], life: 1 };
+      });
+    }
+
+    function drawCountdown(ctx, w, h, th, t) {
+      const cd = S.cd, sc = Math.min(w, h) / 720, cx = w * 0.5, cy = h * 0.5;
+      const { text, parts, sTot } = fmtCd(cd.remMs);
+      const is10 = cd.pulse10 && cd.running && !cd.finished && sTot > 0 && sTot <= 10;
+      const pSc = is10 ? (1 + cd.pulseAnim * 0.14) : 1;
+      const prog = cd.totalMs > 0 ? clamp(1 - cd.remMs / cd.totalMs, 0, 1) : 1;
+      const cFont = cd.font || S.pFont, cM = cd.clkSz / 100;
+      const nCol = is10 ? th.hc : th.tc, nFx = is10 ? 'gold' : S.fxId;
+
+      const rRect = (x, y, rw, rh, rad) => {
+        const r = Math.min(rad, rw / 2, rh / 2);
+        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + rw, y, x + rw, y + rh, r);
+        ctx.arcTo(x + rw, y + rh, x, y + rh, r); ctx.arcTo(x, y + rh, x, y, r); ctx.arcTo(x, y, x + rw, y, r); ctx.closePath();
+      };
+      const fitText = (str, y, fStr, col, hi, fx, ex) => {
+        ctx.save(); ctx.font = fStr;
+        const fit = Math.min(1, (w * 0.9) / Math.max(1, ctx.measureText(str).width)) * (ex || 1);
+        ctx.translate(cx, y); ctx.scale(fit, fit); drawWord(ctx, str, 0, 0, fStr, col, hi, fx, t, sc); ctx.restore();
+      };
+
+      if (cd.finished) {
+        fitText(cd.endMsg || 'SEJAM BEM-VINDOS!', cy, `700 ${Math.round(74 * sc * (cd.botSz / 100))}px "${S.hFont}", cursive`, th.hc, true, S.fxId, 1 + Math.sin(t * 3.5) * 0.03);
+      } else {
+        let clkHalfH = 74 * sc * cM;
+        if (cd.style === 'ring' || cd.style === 'double_ring') clkHalfH = 152 * sc * Math.min(1.22, cM);
+        else if (cd.style === 'giant') clkHalfH = 96 * sc * cM;
+        else if (cd.style === 'cards' || cd.style === 'flip' || cd.style === 'scoreboard' || cd.style === 'circles' || cd.style === 'pills') clkHalfH = 78 * sc * Math.min(1.2, cM);
+        else if (cd.style === 'diamond') clkHalfH = 138 * sc * Math.min(1.18, cM);
+        else if (cd.style === 'gold_frame' || cd.style === 'glass' || cd.style === 'cinema' || cd.style === 'holo') clkHalfH = 88 * sc * Math.min(1.2, cM);
+
+        if (cd.title) {
+          const topY = clamp(cy - clkHalfH - cd.topDist * sc, h * 0.07, cy - 18 * sc);
+          fitText(cd.title.toUpperCase(), topY, `800 ${Math.round(32 * sc * (cd.topSz / 100))}px "${S.pFont}", sans-serif`, th.tc, false, 'clean', 1);
+        }
+
+        const st = cd.style;
+        if (st === 'ring' || st === 'double_ring') {
+          const rad = 148 * sc * Math.min(1.2, cM);
+          ctx.save();
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 10 * sc; ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - prog)); ctx.strokeStyle = th.hc; ctx.lineWidth = 10 * sc; ctx.lineCap = 'round'; ctx.shadowColor = th.hc; ctx.shadowBlur = 20 * sc; ctx.stroke();
+          if (st === 'double_ring') {
+            ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3 * sc; ctx.setLineDash([14 * sc, 10 * sc]);
+            ctx.beginPath(); ctx.arc(cx, cy, rad + 18 * sc, t * 0.5, t * 0.5 + Math.PI * 1.65); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, rad - 18 * sc, -t * 0.7, -t * 0.7 + Math.PI * 1.4); ctx.stroke();
+          }
+          ctx.restore();
+          fitText(text, cy, `800 ${Math.round(84 * sc * cM)}px "${cFont}", sans-serif`, nCol, is10, nFx, pSc);
+        } else if (st === 'cards' || st === 'flip' || st === 'scoreboard' || st === 'pills') {
+          const cw = 138 * sc * Math.min(1.18, cM), ch = 132 * sc * Math.min(1.18, cM), gap = 16 * sc, totW = parts.length * cw + (parts.length - 1) * gap;
+          const rFit = Math.min(1, (w * 0.92) / Math.max(1, totW));
+          ctx.save(); ctx.translate(cx, cy); ctx.scale(rFit, rFit);
+          let sx = -totW / 2;
+          parts.forEach(p => {
+            ctx.save();
+            const rr = st === 'pills' ? ch / 2 : (st === 'scoreboard' ? 6 * sc : 16 * sc);
+            ctx.fillStyle = st === 'scoreboard' ? 'rgba(5,8,16,0.88)' : 'rgba(15,23,42,0.62)';
+            ctx.strokeStyle = is10 ? th.hc : (st === 'scoreboard' ? th.hc : 'rgba(255,255,255,0.24)');
+            ctx.lineWidth = (st === 'scoreboard' ? 3 : 2) * sc;
+            rRect(sx, -ch / 2, cw, ch, rr); ctx.fill(); ctx.stroke();
+            if (st === 'flip') {
+              ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 3 * sc; ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx + cw, 0); ctx.stroke();
+            }
+            ctx.translate(sx + cw / 2, -10 * sc); ctx.scale(pSc, pSc);
+            drawWord(ctx, p.v, 0, 0, `800 ${Math.round(62 * sc * cM)}px "${cFont}", sans-serif`, st === 'scoreboard' ? th.hc : nCol, is10, nFx, t, sc);
+            ctx.restore();
+            ctx.save(); ctx.font = `700 ${Math.round(13 * sc)}px "${S.pFont}", sans-serif`; ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'center'; ctx.fillText(p.l, sx + cw / 2, ch / 2 - 17 * sc); ctx.restore();
+            sx += cw + gap;
+          });
+          ctx.restore();
+        } else if (st === 'circles') {
+          const rad = 64 * sc * Math.min(1.15, cM), gap = 22 * sc, totW = parts.length * rad * 2 + (parts.length - 1) * gap;
+          const rFit = Math.min(1, (w * 0.92) / Math.max(1, totW));
+          ctx.save(); ctx.translate(cx, cy); ctx.scale(rFit, rFit);
+          let sx = -totW / 2 + rad;
+          parts.forEach(p => {
+            ctx.save(); ctx.beginPath(); ctx.arc(sx, 0, rad, 0, Math.PI * 2); ctx.fillStyle = 'rgba(15,23,42,0.55)'; ctx.fill();
+            ctx.strokeStyle = is10 ? th.hc : 'rgba(255,255,255,0.28)'; ctx.lineWidth = 4 * sc; ctx.stroke();
+            ctx.translate(sx, -8 * sc); ctx.scale(pSc, pSc);
+            drawWord(ctx, p.v, 0, 0, `800 ${Math.round(48 * sc * cM)}px "${cFont}", sans-serif`, nCol, is10, nFx, t, sc);
+            ctx.restore();
+            ctx.save(); ctx.font = `700 ${Math.round(12 * sc)}px "${S.pFont}", sans-serif`; ctx.fillStyle = th.hc; ctx.textAlign = 'center'; ctx.fillText(p.l, sx, rad - 18 * sc); ctx.restore();
+            sx += rad * 2 + gap;
+          });
+          ctx.restore();
+        } else if (st === 'led') {
+          const fStr = `800 ${Math.round(118 * sc * cM)}px "${cFont}", monospace`;
+          ctx.save(); ctx.font = fStr; const mw = ctx.measureText(text).width;
+          const bw = Math.min(w * 0.88, mw + 80 * sc), bh = 148 * sc * Math.min(1.18, cM);
+          ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.strokeStyle = th.hc; ctx.lineWidth = 2.5 * sc; rRect(cx - bw / 2, cy - bh / 2, bw, bh, 14 * sc); ctx.fill(); ctx.stroke();
+          ctx.restore();
+          fitText(text, cy, fStr, th.hc, true, 'neon', pSc);
+        } else if (st === 'neon') {
+          fitText(text, cy, `800 ${Math.round(124 * sc * cM)}px "${cFont}", sans-serif`, th.hc, true, 'neon', pSc);
+        } else if (st === 'glass' || st === 'gold_frame' || st === 'cinema' || st === 'holo') {
+          const fStr = `800 ${Math.round(112 * sc * cM)}px "${cFont}", sans-serif`;
+          const bw = st === 'cinema' ? w : Math.min(w * 0.84, 640 * sc * Math.min(1.2, cM)), bh = 152 * sc * Math.min(1.18, cM);
+          ctx.save();
+          if (st === 'glass') { ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2 * sc; rRect(cx - bw / 2, cy - bh / 2, bw, bh, 26 * sc); ctx.fill(); ctx.stroke(); }
+          else if (st === 'gold_frame') { ctx.strokeStyle = th.hc; ctx.lineWidth = 4 * sc; ctx.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh); ctx.lineWidth = 1.5 * sc; ctx.strokeRect(cx - bw / 2 + 10 * sc, cy - bh / 2 + 10 * sc, bw - 20 * sc, bh - 20 * sc); }
+          else if (st === 'cinema') { ctx.fillStyle = 'rgba(0,0,0,0.58)'; ctx.fillRect(0, cy - bh / 2, w, bh); ctx.fillStyle = th.hc; ctx.fillRect(0, cy - bh / 2, w, 3 * sc); ctx.fillRect(0, cy + bh / 2 - 3 * sc, w, 3 * sc); }
+          else if (st === 'holo') { ctx.fillStyle = 'rgba(34,211,238,0.08)'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2 * sc; ctx.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh); ctx.fillRect(cx - bw / 2, cy - bh / 2, bw, bh); }
+          ctx.restore();
+          fitText(text, cy, fStr, st === 'holo' ? '#67e8f9' : nCol, is10, st === 'holo' ? 'glitch' : nFx, pSc);
+        } else if (st === 'diamond') {
+          const r = 132 * sc * Math.min(1.15, cM);
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = 'rgba(15,23,42,0.52)'; ctx.strokeStyle = th.hc; ctx.lineWidth = 3.5 * sc;
+          ctx.fillRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44); ctx.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+          ctx.restore();
+          fitText(text, cy, `800 ${Math.round(78 * sc * cM)}px "${cFont}", sans-serif`, nCol, is10, nFx, pSc);
+        } else if (st === 'tech_bar') {
+          const bw = Math.min(w * 0.78, 560 * sc * Math.min(1.18, cM)), bh = 110 * sc * Math.min(1.15, cM);
+          ctx.save(); ctx.fillStyle = th.hc; ctx.fillRect(cx - bw / 2, cy - bh / 2, 8 * sc, bh); ctx.fillRect(cx + bw / 2 - 8 * sc, cy - bh / 2, 8 * sc, bh); ctx.restore();
+          fitText(text, cy, `800 ${Math.round(112 * sc * cM)}px "${cFont}", sans-serif`, nCol, is10, nFx, pSc);
+        } else if (st === 'underline') {
+          fitText(text, cy, `800 ${Math.round(116 * sc * cM)}px "${cFont}", sans-serif`, nCol, is10, nFx, pSc);
+          ctx.save(); ctx.fillStyle = th.hc; ctx.fillRect(cx - 190 * sc, cy + 62 * sc * cM, 380 * sc, 5 * sc); ctx.restore();
+        } else if (st === 'outline') {
+          const fStr = `800 ${Math.round(136 * sc * cM)}px "${cFont}", sans-serif`;
+          ctx.save(); ctx.font = fStr; const fit = Math.min(1, (w * 0.9) / Math.max(1, ctx.measureText(text).width)) * pSc;
+          ctx.translate(cx, cy); ctx.scale(fit, fit); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.lineWidth = 4 * sc; ctx.strokeStyle = is10 ? th.hc : th.tc; ctx.shadowColor = th.hc; ctx.shadowBlur = 14 * sc; ctx.strokeText(text, 0, 0); ctx.restore();
+        } else if (st === 'minimal') {
+          fitText(text, cy, `400 ${Math.round(108 * sc * cM)}px "${cFont}", sans-serif`, nCol, is10, 'clean', pSc);
+        } else {
+          fitText(text, cy, `800 ${Math.round((st === 'giant' ? 172 : 118) * sc * cM)}px "${cFont}", sans-serif`, nCol, is10, nFx, pSc);
+        }
+
+        if (cd.showProg && st !== 'ring' && st !== 'double_ring') {
+          const bw = Math.min(w * 0.58, 560 * sc), bh = 7 * sc, by = cy + clkHalfH + Math.min(26 * sc, cd.botDist * sc * 0.45);
+          ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(cx - bw / 2, by, bw, bh); ctx.fillStyle = th.hc; ctx.fillRect(cx - bw / 2, by, bw * (1 - prog), bh); ctx.restore();
+        }
+        if (cd.sub) {
+          const botY = clamp(cy + clkHalfH + cd.botDist * sc, cy + 24 * sc, h * 0.94);
+          fitText(cd.sub, botY, `700 ${Math.round(28 * sc * (cd.botSz / 100))}px "${S.hFont}", cursive`, th.hc, true, 'clean', 1);
+        }
+      }
+      if (cd.finished && cd.fireworks && cd.confetti.length) {
+        ctx.save();
+        cd.confetti.forEach(p => { if (p.life <= 0) return; ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r * sc, 0, Math.PI * 2); ctx.fill(); });
+        ctx.restore();
+      }
+    }
+
+    function renderFrame(ctx, w, h, elapsedMs, t) {
+      if (S.liveOpen && S.liveBlack) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); return; }
+      const cdTh = S.cd.active && S.cd.themeId !== 'style' ? CD_THEMES.find(x => x.id === S.cd.themeId) : null;
+      const th = cdTh || THEMES.find(x => x.id === S.thId) || THEMES[0];
+      drawBg(ctx, w, h, th, t, !!cdTh);
+      if (S.liveOpen && S.liveBgOnly) return;
+      if (S.cd.active) { drawCountdown(ctx, w, h, th, t); return; }
+
+      const scene = S.scenes[S.scIdx] || S.scenes[0]; if (!scene) return;
+      const st = getEffStyle(S.scIdx), isSide = st.vertPos === 'right' || st.vertPos === 'left';
+      const verts = scene.verts || [], hasSide = isSide && verts.length > 0;
+      const sc = Math.min(w, h) / 720, padX = S.holyrics ? w * 0.1 : w * 0.07;
+      const availW = Math.max(120, w - padX * 2 - (hasSide ? 80 * sc : 0));
+      const basePx = Math.round(54 * sc * (st.fontScale / 100)), hiPx = Math.round(54 * sc * st.hiFontScale), vPx = Math.round(54 * sc * (st.vertFontScale / 100));
+      const spW = basePx * 0.34, rad = (st.vAng * Math.PI) / 180, aCos = Math.abs(Math.cos(rad)), aSin = Math.abs(Math.sin(rad)), vGap = st.vDist * sc;
+
+      const wrapped = [];
+      const pushL = (items, width) => {
+        const hasHi = items.some(it => it.tk.h && !it.tk.v);
+        const normH = (basePx * 1.25 + Math.max(0, (hasHi ? hiPx : basePx) - basePx) * 0.28) * st.lineSpacing;
+        let maxVH = 0; items.forEach(it => { if (it.tk.v && it.boxH > maxVH) maxVH = it.boxH; });
+        wrapped.push({ items, width, lh: maxVH > 0 ? Math.max(normH, (maxVH * 0.92 + basePx * 0.25) * st.lineSpacing) : normH });
+      };
+      scene.lines.forEach(tks => {
+        const lt = isSide ? tks.filter(tk => !tk.v) : tks; if (!lt.length) return;
+        let cur = [], curW = 0;
+        lt.forEach(tk => {
+          const fStr = tk.v ? `700 ${vPx}px "${S.hFont}", cursive` : (tk.h ? `700 ${hiPx}px "${S.hFont}", cursive` : `800 ${basePx}px "${S.pFont}", sans-serif`);
+          ctx.font = fStr; const tw = ctx.measureText(tk.t).width;
+          let mw = tw, boxH = 0;
+          if (tk.v) { const thP = vPx * 1.05; mw = (tw * aCos + thP * aSin) + vGap * 2; boxH = tw * aSin + thP * aCos; }
+          const add = cur.length ? spW + mw : mw;
+          if (cur.length && curW + add > availW * 0.96) { pushL(cur, curW); cur = [{ tk, fStr, mw, boxH }]; curW = mw; }
+          else { cur.push({ tk, fStr, mw, boxH }); curW += add; }
+        });
+        if (cur.length) pushL(cur, curW);
+      });
+
+      const totH = wrapped.reduce((a, l) => a + l.lh, 0);
+      let maxW = 1, totW = 0; wrapped.forEach(l => { if (l.width > maxW) maxW = l.width; totW += l.items.length; });
+      const fit = wrapped.length ? clamp(Math.min(1, (h * 0.78) / Math.max(1, totH), (availW * 0.98) / Math.max(1, maxW)), 0.25, 1) : 1;
+      const delay = Math.min(90, 850 / Math.max(1, totW));
+
+      if (wrapped.length) {
+        ctx.save(); ctx.translate(w * 0.5, h * 0.5); ctx.scale(fit, fit);
+        let cy = -totH / 2, wi = 0;
+        wrapped.forEach(lo => {
+          const ly = cy + lo.lh / 2; cy += lo.lh; let cx = -lo.width / 2;
+          lo.items.forEach(({ tk, fStr, mw }) => {
+            const p = clamp((elapsedMs - wi * delay) / 450, 0, 1), ease = 1 - Math.pow(1 - p, 3);
+            let dx = 0, dy = 0, sx = 1, sy = 1, rot = 0, al = ease;
+            if (S.moId === 'rise') dy = (1 - ease) * 32 * sc;
+            else if (S.moId === 'drop') dy = -(1 - ease) * 36 * sc;
+            else if (S.moId === 'slideL') dx = -(1 - ease) * 55 * sc;
+            else if (S.moId === 'slideR') dx = (1 - ease) * 55 * sc;
+            else if (S.moId === 'wordPop') sx = sy = 0.5 + 0.5 * ease;
+            else if (S.moId === 'zoomIn') sx = sy = 0.8 + 0.2 * ease;
+            else if (S.moId === 'zoomHit') sx = sy = 1.6 - 0.6 * ease;
+            else if (S.moId === 'wave') dy = Math.sin(t * 3 + wi * 0.7) * 7 * sc;
+            else if (S.moId === 'float') dy = Math.sin(t * 2 + wi) * 5 * sc;
+            else if (S.moId === 'breathe') sx = sy = 1 + Math.sin(t * 2.5) * 0.035;
+            ctx.save(); ctx.globalAlpha = clamp(al, 0, 1); ctx.translate(cx + mw / 2 + dx, ly + dy);
+            if (tk.v || rot) ctx.rotate((tk.v ? rad : 0) + rot);
+            ctx.scale(sx, sy); drawWord(ctx, tk.t, 0, 0, fStr, (tk.h || tk.v) ? th.hc : th.tc, tk.h || tk.v, S.fxId, t, sc); ctx.restore();
+            cx += mw + spW; wi++;
+          });
+        });
+        ctx.restore();
+      }
+      if (hasSide) {
+        const vf = `700 ${vPx}px "${S.hFont}", cursive`, bHalf = (maxW * fit) / 2;
+        verts.forEach((txt, i) => {
+          ctx.save(); ctx.font = vf; const tw = ctx.measureText(txt).width, bw = tw * aCos + vPx * aSin;
+          const vx = clamp(st.vertPos === 'right' ? w * 0.5 + bHalf + vGap + bw / 2 : w * 0.5 - bHalf - vGap - bw / 2, w * 0.06, w * 0.94);
+          ctx.translate(vx, h * 0.5 + (i - (verts.length - 1) / 2) * vPx * 1.2); ctx.rotate(rad);
+          drawWord(ctx, txt, 0, 0, vf, th.hc, true, S.fxId, t, sc); ctx.restore();
+        });
+      }
+    }
+
+    /* 7. LOOP 60FPS & 2ª TELA */
+    const stageCanvas = $('stageCanvas'), stageCtx = stageCanvas ? stageCanvas.getContext('2d') : null;
+    const liveCanvas = $('liveCanvas'), liveCtx = liveCanvas ? liveCanvas.getContext('2d') : null;
+    const vsAudio = $('vsAudio');
+
+    function syncCanvasSize() {
+      if (stageCanvas) { stageCanvas.width = S.cw; stageCanvas.height = S.ch; }
+      if (liveCanvas) { liveCanvas.width = S.cw; liveCanvas.height = S.ch; }
+      const r = RESOLUTIONS.find(x => x[0] === S.resId); if (r) setTxt('resBadge', r[1]);
+    }
+    function broadcastState(incMedia) {
+      if (!bc || isStageOnly) return;
+      try {
+        const msg = {
+          type: 'SYNC', scenes: S.scenes, scIdx: S.scIdx, thId: S.thId, pFont: S.pFont, hFont: S.hFont,
+          fontScale: S.fontScale, hiFontScale: S.hiFontScale, lineSpacing: S.lineSpacing, vertFontScale: S.vertFontScale,
+          vertPos: S.vertPos, vDist: S.vDist, vAng: S.vAng, sceneOverrides: S.sceneOverrides,
+          fxId: S.fxId, moId: S.moId, cw: S.cw, ch: S.ch, chromaMode: S.chromaMode, holyrics: S.holyrics,
+          liveBgOnly: S.liveBgOnly, liveBlack: S.liveBlack, livePaused: S.livePaused, liveOpen: true, rst: S.elMs < 60,
+          bgType: S.bgType, bgDim: S.bgDim, bgBlur: S.bgBlur, bgSpeed: S.bgSpeed, cd: { ...S.cd, confetti: [] }
+        };
+        if (incMedia) msg.bgBlob = S.bgBlob || null;
+        bc.postMessage(msg);
+      } catch (_) {}
+    }
+    if (bc) {
+      bc.onmessage = e => {
+        const d = e.data; if (!d) return;
+        if (!isStageOnly && d.type === 'REQ') { broadcastState(true); return; }
+        if (isStageOnly && d.type === 'SYNC') {
+          const prevF = S.cd.finished, icd = d.cd; delete d.cd;
+          Object.assign(S, d); if (d.rst) S.elMs = 0;
+          if (icd) { Object.assign(S.cd, icd); if (S.cd.finished && !prevF && S.cd.fireworks) spawnConfetti(); }
+          if ('bgBlob' in d) applyBgBlob(d.bgBlob, d.bgType, '', null, true);
+          syncCanvasSize(); loadGoogleFont(S.pFont); loadGoogleFont(S.hFont); loadGoogleFont(S.cd.font);
+        }
+      };
+    }
+
+    let lastTs = performance.now();
+    function loop(now) {
+      const dt = Math.min(80, now - lastTs); lastTs = now; const tSec = now / 1000;
+      if (S.cd.running && !S.cd.finished) {
+        S.cd.remMs = S.cd.mode === 'target' ? Math.max(0, S.cd.targetTs - Date.now()) : Math.max(0, S.cd.remMs - dt);
+        const cs = Math.ceil(S.cd.remMs / 1000);
+        if (cs !== S.cd.lastSec) { S.cd.lastSec = cs; if (cs > 0 && cs <= 10) S.cd.pulseAnim = 1; if (!isStageOnly) { setTxt('cdReadout', fmtCd(S.cd.remMs).text); broadcastState(); } }
+        if (S.cd.remMs <= 0) {
+          S.cd.running = false; S.cd.finished = true;
+          if (S.cd.toLyricsOnEnd && !isStageOnly) { S.cd.active = false; S.scIdx = 0; S.elMs = 0; syncCdUI(); syncLiveUI(); syncSceneUI(); broadcastState(); }
+          else { if (S.cd.fireworks) spawnConfetti(); if (!isStageOnly) { syncCdUI(); syncLiveUI(); broadcastState(); } }
+        }
+      }
+      if (S.cd.pulseAnim > 0) S.cd.pulseAnim = Math.max(0, S.cd.pulseAnim - dt / 450);
+      if (S.cd.finished && S.cd.confetti.length) {
+        const ds = dt / 1000;
+        S.cd.confetti.forEach(p => { p.x += (p.vx * ds) / 1280; p.y += (p.vy * ds) / 720; p.vy += 320 * ds; p.life -= ds * 0.25; });
+      }
+      if (!isStageOnly) {
+        if (S.liveOpen) {
+          if (S.liveMode === 'vs' && S.vsHasAudio && vsAudio && !vsAudio.paused) {
+            const cur = vsAudio.currentTime;
+            if (!S.seekingVs && $('liveVsSeek')) { $('liveVsSeek').max = vsAudio.duration || 100; $('liveVsSeek').value = cur; setTxt('liveVsTime', `${fmtSec(cur)} / ${fmtSec(vsAudio.duration || 0)}`); }
+            let ti = 0; for (let i = 0; i < S.scenes.length; i++) if (typeof S.vsTimes[i] === 'number' && cur >= S.vsTimes[i]) ti = i;
+            if (ti !== S.scIdx) { S.scIdx = ti; S.elMs = 0; syncSceneUI(); broadcastState(); } else S.elMs += dt;
+          } else if (S.liveMode === 'auto' && !S.livePaused) {
+            S.elMs += dt; if (S.elMs >= S.dur * 1000) { S.scIdx = (S.scIdx + 1) % Math.max(1, S.scenes.length); S.elMs = 0; syncSceneUI(); broadcastState(); }
+          } else if (!S.livePaused) S.elMs += dt;
+        } else if (S.playing) {
+          S.elMs += dt; if (S.elMs >= S.dur * 1000) { S.scIdx = (S.scIdx + 1) % Math.max(1, S.scenes.length); S.elMs = 0; syncSceneUI(); }
+        }
+        if ($('progFill')) $('progFill').style.width = `${clamp((S.elMs / (S.dur * 1000)) * 100, 0, 100)}%`;
+      } else if (!S.livePaused) S.elMs += dt;
+      if ((isStageOnly || S.liveOpen) && liveCtx) renderFrame(liveCtx, liveCanvas.width, liveCanvas.height, S.elMs, tSec);
+      if (!isStageOnly && stageCtx) renderFrame(stageCtx, stageCanvas.width, stageCanvas.height, S.elMs, tSec);
+      requestAnimationFrame(loop);
+    }
+
+    /* 8. UI & MÍDIA PERSONALIZADA */
+    const CT_KEY = 'aura_ct_v7', SL_KEY = 'aura_sl_v9';
+    function applyBgBlob(blob, type, name, mid, silent) {
+      if (S.bgUrl) try { URL.revokeObjectURL(S.bgUrl); } catch (_) {}
+      if (S.bgVideo) try { S.bgVideo.pause(); S.bgVideo.removeAttribute('src'); } catch (_) {}
+      S.bgUrl = S.bgBlob = S.bgType = S.bgImg = S.bgMediaId = null; S.bgFileName = '';
+      if (blob && type) {
+        const url = URL.createObjectURL(blob); S.bgUrl = url; S.bgBlob = blob; S.bgType = type; S.bgFileName = name || 'mídia'; S.bgMediaId = mid || uid();
+        if (type === 'video') { if (!S.bgVideo) { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = v.autoplay = true; S.bgVideo = v; } S.bgVideo.src = url; S.bgVideo.playbackRate = S.bgSpeed; S.bgVideo.play().catch(() => {}); }
+        else { const im = new Image(); im.src = url; S.bgImg = im; }
+      }
+      if ($('bgInfoRow')) $('bgInfoRow').style.display = S.bgType ? 'flex' : 'none';
+      if (S.bgType) setTxt('bgInfoTxt', `${S.bgType === 'video' ? '🎬' : '🖼️'} ${S.bgFileName}`);
+      if (!silent) broadcastState(true);
+    }
+
+    function syncStyleUI() {
+      const st = getEffStyle(S.scIdx), hasOv = !!(S.sceneOverrides[S.scIdx] && Object.keys(S.sceneOverrides[S.scIdx]).length);
+      if ($('slideOvBadge')) $('slideOvBadge').style.display = hasOv ? 'inline-block' : 'none';
+      setTxt('scopeSlideLbl', `Slide Atual (${S.scIdx + 1})`);
+      document.querySelectorAll('#scopeRow [data-scope]').forEach(b => b.classList.toggle('active', b.dataset.scope === S.styleScope));
+      setVal('fSizeSl', st.fontScale); setTxt('fSizeVal', st.fontScale + '%');
+      const hp = Math.round(st.hiFontScale * 100); setVal('hfSizeSl', hp); setTxt('hfSizeVal', hp + '%');
+      const lp = Math.round(st.lineSpacing * 100); setVal('lsSizeSl', lp); setTxt('lsSizeVal', lp + '%');
+      setVal('vfSizeSl', st.vertFontScale); setTxt('vfSizeVal', st.vertFontScale + '%');
+      document.querySelectorAll('#vPosRow [data-vpos]').forEach(b => b.classList.toggle('active', b.dataset.vpos === st.vertPos));
+      setVal('vDistSl', st.vDist); setTxt('vDistVal', st.vDist + 'px');
+      setVal('vAngSl', st.vAng); setTxt('vAngVal', (st.vAng > 0 ? '+' : '') + st.vAng + '°');
+      document.querySelectorAll('#vAngRow [data-vang]').forEach(b => b.classList.toggle('active', Number(b.dataset.vang) === st.vAng));
+    }
+
+    function syncSceneUI() {
+      const tot = Math.max(1, S.scenes.length);
+      setTxt('scBadge', `Cena ${S.scIdx + 1}/${tot}`);
+      setTxt('liveBdg', S.cd.active ? 'Aura Lyric • Contador' : `Aura Lyric • Cena ${S.scIdx + 1}/${tot}`);
+      const h = S.scenes.map((sc, i) => `<button type="button" class="pill${i === S.scIdx ? ' active' : ''}" data-sc="${i}">${i + 1}. ${esc(sc.raw.slice(0, 24))}</button>`).join('');
+      setHtml('pillsRow', h); setHtml('livePills', h); syncStyleUI();
+    }
+
+    function renderPresets() {
+      setHtml('presetsGrid', PRESETS.map(p => `<button type="button" class="opt${S.presetId === p.id ? ' active' : ''}" data-preset="${p.id}"><div class="opt-t">${esc(p.title)}</div><div class="opt-s">${esc(p.sub)}</div></button>`).join(''));
+    }
+    function renderThemes() {
+      setHtml('tCats', `<button type="button" class="chip${S.thCat === 'all' ? ' active' : ''}" data-tcat="all">Todos (50)</button><button type="button" class="chip${S.thCat === 'custom' ? ' active' : ''}" data-tcat="custom">★ Meus Temas (${S.customThemes.length})</button>`);
+      let h = '';
+      if (S.thCat === 'all' || S.thCat === 'custom') {
+        h += S.customThemes.map(ct => `<div class="t-card${S.actCtId === ct.id ? ' active' : ''}" data-ct="${ct.id}"><button type="button" class="t-del" data-ctdel="${ct.id}">✕</button><div class="t-prev" style="background:linear-gradient(135deg,#3b1d5e,#090414)">${ct.thumb ? `<img class="t-prev-img" src="${ct.thumb}" alt="" />` : ''}<span style="position:relative;z-index:2;font-weight:800;font-size:11px;color:#fff">★ ${esc(ct.name)}</span></div></div>`).join('');
+      }
+      if (S.thCat !== 'custom') {
+        h += THEMES.map(t => `<div class="t-card${!S.actCtId && S.thId === t.id ? ' active' : ''}" data-th="${t.id}"><div class="t-prev" style="background:linear-gradient(135deg,${t.c0},${t.c1})"><span style="font-weight:800;font-size:11px;color:#fff">Santo <span style="color:${t.hc}">Rei</span></span></div><div class="t-nm">${esc(t.name)}</div></div>`).join('');
+      }
+      setHtml('tGrid', h || '<div class="cs">Nenhum tema salvo.</div>');
+    }
+    function renderFonts() {
+      setHtml('pFontSel', P_FONTS.map(f => `<option value="${esc(f)}"${f === S.pFont ? ' selected' : ''}>${esc(f)}</option>`).join(''));
+      setHtml('hFontSel', H_FONTS.map(f => `<option value="${esc(f)}"${f === S.hFont ? ' selected' : ''}>${esc(f)}</option>`).join(''));
+    }
+    function renderEffects() {
+      setHtml('fxGrid', EFFECTS.map(([id, nm]) => `<button type="button" class="opt${S.fxId === id ? ' active' : ''}" data-fx="${id}"><div class="opt-t">${nm}</div></button>`).join(''));
+      setHtml('moGrid', MOTIONS.map(([id, nm]) => `<button type="button" class="opt${S.moId === id ? ' active' : ''}" data-mo="${id}"><div class="opt-t">${nm}</div></button>`).join(''));
+      document.querySelectorAll('#chromaRow [data-chroma]').forEach(b => b.classList.toggle('active', b.dataset.chroma === S.chromaMode));
+      if ($('swHolyrics')) $('swHolyrics').classList.toggle('on', S.holyrics);
+    }
+    function renderRes() { setHtml('resGrid', RESOLUTIONS.map(([id, nm, w, h]) => `<button type="button" class="opt${S.resId === id ? ' active' : ''}" data-res="${id}"><div class="opt-t">${nm}</div><div class="opt-s">${w}×${h}</div></button>`).join('')); }
+
+    function renderCdThemes() {
+      const cats = [['all','Todos (20)'],['festivos','Festivos (8)'],['culto','Culto & Igreja (7)'],['modernos','Modernos (5)']];
+      setHtml('cdTCats', cats.map(([id, l]) => `<button type="button" class="chip${S.cd.themeCat === id ? ' active' : ''}" data-cdtc="${id}">${l}</button>`).join(''));
+      setHtml('cdTGrid', CD_THEMES.filter(t => S.cd.themeCat === 'all' || t.cat === S.cd.themeCat).map(t => `<div class="t-card${S.cd.themeId === t.id ? ' active' : ''}" data-cdth="${t.id}"><div class="t-prev" style="background:linear-gradient(135deg,${t.c0},${t.c1})"><span style="font-weight:800;font-size:12px;color:#fff">${t.ico} 05:<span style="color:${t.hc}">00</span></span></div><div class="t-nm">${esc(t.name)}</div></div>`).join(''));
+    }
+    function renderCdStyles() {
+      setHtml('cdStyleGrid', CD_STYLES.map(([id, nm]) => `<button type="button" class="opt${S.cd.style === id ? ' active' : ''}" data-cds="${id}"><div class="opt-t">${esc(nm)}</div></button>`).join(''));
+    }
+    function renderCdFonts() {
+      setHtml('cdFontGrid', CD_FONTS.map(f => `<button type="button" class="opt${S.cd.font === f ? ' active' : ''}" data-cdf="${esc(f)}"><div class="opt-t">${esc(f)}</div><div class="opt-s">05:00</div></button>`).join(''));
+    }
+    function syncCdUI() {
+      const cd = S.cd;
+      if ($('swCdActive')) $('swCdActive').classList.toggle('on', cd.active);
+      setTxt('cdReadout', fmtCd(cd.remMs).text);
+      setTxt('cdStateBadge', cd.finished ? 'Finalizado' : (cd.running ? 'Rodando' : 'Pronto'));
+      setTxt('btnCdToggle', cd.running ? '⏸ Pausar' : '▶ Iniciar');
+      setTxt('btnLiveCdToggle', cd.running ? '⏸ Pausar' : '▶ Iniciar');
+      document.querySelectorAll('#cdModeRow [data-cdm]').forEach(b => b.classList.toggle('active', b.dataset.cdm === cd.mode));
+      if ($('cdDurBox')) $('cdDurBox').style.display = cd.mode === 'duration' ? 'grid' : 'none';
+      if ($('cdTargetBox')) $('cdTargetBox').style.display = cd.mode === 'target' ? 'block' : 'none';
+      setVal('cdTopSzSl', cd.topSz); setTxt('cdTopSzVal', cd.topSz + '%');
+      setVal('cdTopDistSl', cd.topDist); setTxt('cdTopDistVal', cd.topDist + 'px');
+      setVal('cdClkSzSl', cd.clkSz); setTxt('cdClkSzVal', cd.clkSz + '%');
+      setVal('cdBotDistSl', cd.botDist); setTxt('cdBotDistVal', cd.botDist + 'px');
+      setVal('cdBotSzSl', cd.botSz); setTxt('cdBotSzVal', cd.botSz + '%');
+      setVal('cdTitle', cd.title); setVal('cdSub', cd.sub); setVal('cdEndMsg', cd.endMsg);
+      if ($('swCdProg')) $('swCdProg').classList.toggle('on', cd.showProg);
+      if ($('swCdPulse')) $('swCdPulse').classList.toggle('on', cd.pulse10);
+      if ($('swCdFw')) $('swCdFw').classList.toggle('on', cd.fireworks);
+      if ($('swCdToLyr')) $('swCdToLyr').classList.toggle('on', cd.toLyricsOnEnd);
+      renderCdThemes(); renderCdStyles(); renderCdFonts();
+    }
+
+    function renderVsList() {
+      setHtml('vsList', S.scenes.map((sc, i) => `<div class="vs-item"><span class="vs-txt">${i + 1}. ${esc(sc.raw.slice(0, 30))}</span><input type="number" step="0.1" min="0" class="vs-num" data-vsidx="${i}" value="${typeof S.vsTimes[i] === 'number' ? S.vsTimes[i] : ''}" placeholder="s" /></div>`).join(''));
+    }
+
+    function actSl() { if (!S.setlists.length) { const d = { id: uid(), date: todayIso(), name: 'Culto de Domingo', songs: [] }; S.setlists.push(d); S.actSlId = d.id; } return S.setlists.find(x => x.id === S.actSlId) || S.setlists[0]; }
+    function saveSl() { safeSet(SL_KEY, JSON.stringify(S.setlists)); }
+    function renderSetlist() {
+      const sl = actSl();
+      setHtml('slSelect', S.setlists.map(x => `<option value="${x.id}"${x.id === sl.id ? ' selected' : ''}>${esc(x.date)} — ${esc(x.name)} (${x.songs.length})</option>`).join(''));
+      setVal('slDate', sl.date || todayIso()); setVal('slName', sl.name || '');
+      setHtml('slSongs', sl.songs.length ? sl.songs.map((sg, i) => `<div class="sl-item"><span class="sl-txt">${i + 1}. ${esc(sg.title)}</span><button type="button" class="n-btn" data-slplay="${sg.id}">Abrir</button><button type="button" class="n-btn" style="color:#fca5a5;" data-sldel="${sg.id}">✕</button></div>`).join('') : '<div class="cs">Nenhuma música salva.</div>');
+    }
+
+    function showHud() { if (!S.liveOpen || !$('liveOverlay')) return; $('liveOverlay').classList.remove('hud-hide'); clearTimeout(S.hudTimer); S.hudTimer = setTimeout(() => { if (S.liveOpen && !S.seekingVs && $('liveOverlay')) $('liveOverlay').classList.add('hud-hide'); }, 4000); }
+    function syncLiveUI() {
+      const isCd = S.cd.active;
+      document.querySelectorAll('#liveModeSeg [data-lmode]').forEach(b => b.classList.toggle('active', b.dataset.lmode === S.liveMode));
+      if ($('liveVsBar')) $('liveVsBar').classList.toggle('show', !isCd && S.liveMode === 'vs');
+      if ($('liveCdWrap')) $('liveCdWrap').style.display = isCd ? 'flex' : 'none';
+      if ($('liveGoldRow')) $('liveGoldRow').style.display = isCd ? 'none' : 'flex';
+      if ($('livePills')) $('livePills').style.display = isCd ? 'none' : 'flex';
+      if ($('btnLiveBgOnly')) $('btnLiveBgOnly').classList.toggle('active', S.liveBgOnly);
+      if ($('btnLiveBlack')) $('btnLiveBlack').classList.toggle('active', S.liveBlack);
+      const isP = S.liveMode === 'vs' ? (!vsAudio || vsAudio.paused) : S.livePaused;
+      setTxt('btnLivePause', isP ? '▶ Tocar' : '⏸ Pausar'); setTxt('btnLiveVsPlay', isP ? '▶ Tocar VS' : '⏸ Pausar VS');
+      setTxt('liveBdg', isCd ? 'Aura Lyric • Contador' : `Aura Lyric • Cena ${S.scIdx + 1}/${Math.max(1, S.scenes.length)}`);
+    }
+    function openLive(mode) { S.liveOpen = true; S.liveMode = mode || 'manual'; S.livePaused = false; if ($('liveOverlay')) $('liveOverlay').classList.add('open'); syncLiveUI(); syncSceneUI(); showHud(); broadcastState(true); try { if ($('liveOverlay').requestFullscreen) $('liveOverlay').requestFullscreen().catch(() => {}); } catch (_) {} }
+    function closeLive() { S.liveOpen = false; if ($('liveOverlay')) $('liveOverlay').classList.remove('open', 'hud-hide'); try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (_) {} }
+    function stepScene(d) { const n = Math.max(1, S.scenes.length); S.scIdx = (S.scIdx + d + n) % n; S.elMs = 0; syncSceneUI(); broadcastState(); }
+
+    /* 9. EXPORTAÇÃO */
+    const loadExt = (src, chk) => new Promise((res, rej) => { if (chk()) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    const dlBlob = (b, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
+
+    function exportWebm() {
+      try {
+        if (typeof MediaRecorder === 'undefined' || !stageCanvas || !stageCanvas.captureStream) { toast('Sem suporte a vídeo.'); return; }
+        setTxt('expStatus', 'Gravando .webm...');
+        const rec = new MediaRecorder(stageCanvas.captureStream(30), { mimeType: 'video/webm' }), ch = [];
+        rec.ondataavailable = e => { if (e.data.size) ch.push(e.data); };
+        rec.onstop = () => { dlBlob(new Blob(ch, { type: 'video/webm' }), `aura-lyric-${Date.now()}.webm`); setTxt('expStatus', 'Vídeo exportado!'); toast('Vídeo baixado!'); };
+        const ms = S.cd.active ? Math.min(120000, Math.max(5000, S.cd.remMs + 2000)) : Math.min(120000, S.scenes.length * S.dur * 1000);
+        if (S.cd.active) { S.cd.running = true; syncCdUI(); } else { S.scIdx = 0; S.elMs = 0; S.playing = true; }
+        rec.start(); setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, ms);
+      } catch (_) { toast('Erro ao gravar.'); }
+    }
+    async function exportZip() {
+      setTxt('expStatus', 'Gerando .zip...');
+      try {
+        await loadExt('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', () => typeof JSZip !== 'undefined');
+        const zip = new JSZip(), c = document.createElement('canvas'); c.width = S.cw; c.height = S.ch; const cx = c.getContext('2d'), prev = S.scIdx, pCd = S.cd.active;
+        S.cd.active = false;
+        for (let i = 0; i < S.scenes.length; i++) { S.scIdx = i; renderFrame(cx, S.cw, S.ch, 2000, i); zip.file(`cena_${i + 1}.png`, await new Promise(r => c.toBlob(r, 'image/png'))); }
+        S.scIdx = prev; S.cd.active = pCd; dlBlob(await zip.generateAsync({ type: 'blob' }), 'aura-lyric.zip'); setTxt('expStatus', 'ZIP exportado!');
+      } catch (_) { setTxt('expStatus', 'Erro ao gerar ZIP.'); }
+    }
+    async function exportPptx() {
+      setTxt('expStatus', 'Gerando .pptx...');
+      try {
+        await loadExt('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js', () => typeof PptxGenJS !== 'undefined');
+        const pptx = new PptxGenJS(); pptx.layout = 'LAYOUT_16x9';
+        const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const cx = c.getContext('2d'), prev = S.scIdx, pCd = S.cd.active;
+        S.cd.active = false;
+        for (let i = 0; i < S.scenes.length; i++) { S.scIdx = i; renderFrame(cx, 1280, 720, 2000, i); pptx.addSlide().addImage({ data: c.toDataURL('image/jpeg', 0.88), x: 0, y: 0, w: '100%', h: '100%' }); }
+        S.scIdx = prev; S.cd.active = pCd; await pptx.writeFile({ fileName: 'aura-lyric.pptx' }); setTxt('expStatus', 'PPTX exportado!');
+      } catch (_) { setTxt('expStatus', 'Erro ao gerar PPTX.'); }
+    }
+
+    /* 10. EVENTOS */
+    function bindEvents() {
+      on('tabsBar', 'click', e => {
+        const b = e.target.closest('[data-tab]'); if (!b) return;
+        document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+        document.querySelectorAll('#tabsRoot > .tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + b.dataset.tab));
+      });
+      on('resBadge', 'click', () => { const i = (RESOLUTIONS.findIndex(r => r[0] === S.resId) + 1) % RESOLUTIONS.length; const r = RESOLUTIONS[i]; S.resId = r[0]; S.cw = r[2]; S.ch = r[3]; syncCanvasSize(); renderRes(); broadcastState(); });
+      on('btnPrev', 'click', () => stepScene(-1)); on('btnNext', 'click', () => stepScene(1)); on('btnRep', 'click', () => { S.elMs = 0; });
+      on('btnPlay', 'click', () => { S.playing = !S.playing; setTxt('btnPlay', S.playing ? '⏸' : '▶'); });
+      on('pillsRow', 'click', e => { const b = e.target.closest('[data-sc]'); if (b) { S.scIdx = Number(b.dataset.sc); S.elMs = 0; syncSceneUI(); broadcastState(); } });
+
+      // Letra
+      on('presetsGrid', 'click', e => {
+        const b = e.target.closest('[data-preset]'); if (!b) return;
+        const p = PRESETS.find(x => x.id === b.dataset.preset); if (!p) return;
+        S.presetId = p.id; S.songTitle = p.title; setVal('slSongTitle', p.title); setVal('lyricsIn', p.lyrics);
+        S.scenes = parseLyrics(p.lyrics); S.scIdx = 0; S.elMs = 0; S.sceneOverrides = {}; S.cd.active = false; S.actCtId = null; S.thId = 't' + p.th;
+        syncCdUI(); renderPresets(); renderThemes(); syncSceneUI(); renderVsList(); broadcastState();
+      });
+      on('btnSearch', 'click', searchOnline); on('srInput', 'keydown', e => { if (e.key === 'Enter') searchOnline(); });
+      on('btnClearSearch', 'click', () => { setVal('srInput', ''); setHtml('srList', ''); searchResults = []; setTxt('srStatus', 'Busque por música ou artista.'); if ($('btnClearSearch')) $('btnClearSearch').style.display = 'none'; });
+      on('srList', 'click', e => {
+        const btn = e.target.closest('button[data-act][data-idx]'); if (!btn) return;
+        const idx = parseInt(btn.dataset.idx, 10); if (Number.isNaN(idx) || idx < 0 || idx >= searchResults.length) return;
+        const it = searchResults[idx];
+        if (btn.dataset.act === 'prev') { const pv = $('srPrev_' + idx); if (pv) pv.classList.toggle('open'); }
+        else if (btn.dataset.act === 'use') applyImported(it.plain, it.title, [], false);
+        else if (btn.dataset.act === 'vs') {
+          const n = S.linesPerSlide, blks = [], tms = [];
+          for (let i = 0; i < it.synced.length; i += n) { const c = it.synced.slice(i, i + n); blks.push(c.map(x => x.txt).join('\n')); tms.push(c[0].t); }
+          applyImported(blks.join('\n\n'), it.title, tms, true);
+        }
+      });
+      on('btnPaste', 'click', async () => {
+        try { if (navigator.clipboard && navigator.clipboard.readText) { const t = await navigator.clipboard.readText(); if (t && t.trim()) { applyImported(t, '', [], false); return; } } } catch (_) {}
+        if ($('pasteBox')) $('pasteBox').style.display = 'flex';
+      });
+      on('btnApplyPaste', 'click', () => { const t = (($('pasteTa') && $('pasteTa').value) || '').trim(); if ($('pasteBox')) $('pasteBox').style.display = 'none'; if (t) applyImported(t, '', [], false); });
+      on('btnCancelPaste', 'click', () => { if ($('pasteBox')) $('pasteBox').style.display = 'none'; });
+      on('btnClearLyrics', 'click', () => { setVal('lyricsIn', ''); S.scenes = parseLyrics(''); S.scIdx = 0; syncSceneUI(); renderVsList(); broadcastState(); });
+      on('btnAutoMark', 'click', () => { const m = autoMark(($('lyricsIn') && $('lyricsIn').value) || ''); setVal('lyricsIn', m); S.scenes = parseLyrics(m); syncSceneUI(); broadcastState(); toast('Auto-Marcar aplicado!'); });
+      on('btnClearMark', 'click', () => { const m = (($('lyricsIn') && $('lyricsIn').value) || '').replace(/[*|]/g, ''); setVal('lyricsIn', m); S.scenes = parseLyrics(m); syncSceneUI(); broadcastState(); toast('Marcações removidas!'); });
+      on('swAmHi', 'click', () => { S.amHi = !S.amHi; $('swAmHi').classList.toggle('on', S.amHi); });
+      on('swAmVert', 'click', () => { S.amVert = !S.amVert; $('swAmVert').classList.toggle('on', S.amVert); });
+      on('amIntRow', 'click', e => { const b = e.target.closest('[data-amint]'); if (!b) return; S.amInt = b.dataset.amint; document.querySelectorAll('#amIntRow [data-amint]').forEach(x => x.classList.toggle('active', x === b)); });
+      on('lpsRow', 'click', e => {
+        const b = e.target.closest('[data-lps]'); if (!b) return; S.linesPerSlide = Number(b.dataset.lps);
+        document.querySelectorAll('#lpsRow [data-lps]').forEach(x => x.classList.toggle('active', x === b));
+        const r = reformatByLines(($('lyricsIn') && $('lyricsIn').value) || '', S.linesPerSlide);
+        setVal('lyricsIn', r); S.scenes = parseLyrics(r); S.scIdx = 0; syncSceneUI(); renderVsList(); broadcastState();
+      });
+      on('lyricsIn', 'input', e => { S.scenes = parseLyrics(e.target.value); if (S.scIdx >= S.scenes.length) S.scIdx = 0; syncSceneUI(); renderVsList(); broadcastState(); });
+
+      // Estilo
+      on('scopeRow', 'click', e => { const b = e.target.closest('[data-scope]'); if (b) { S.styleScope = b.dataset.scope; syncStyleUI(); } });
+      on('btnApplyAll', 'click', () => { Object.assign(S, getEffStyle(S.scIdx)); S.sceneOverrides = {}; S.styleScope = 'all'; syncStyleUI(); broadcastState(); toast('Aplicado em todos os slides!'); });
+      on('btnResetSlide', 'click', () => { if (S.sceneOverrides[S.scIdx]) delete S.sceneOverrides[S.scIdx]; else Object.assign(S, DEF_ST); syncStyleUI(); broadcastState(); toast('Slide resetado!'); });
+      on('fSizeSl', 'input', e => setStyleProp('fontScale', Number(e.target.value)));
+      on('hfSizeSl', 'input', e => setStyleProp('hiFontScale', Number(e.target.value) / 100));
+      on('lsSizeSl', 'input', e => setStyleProp('lineSpacing', Number(e.target.value) / 100));
+      on('vfSizeSl', 'input', e => setStyleProp('vertFontScale', Number(e.target.value)));
+      on('vPosRow', 'click', e => { const b = e.target.closest('[data-vpos]'); if (b) setStyleProp('vertPos', b.dataset.vpos); });
+      on('vDistSl', 'input', e => setStyleProp('vDist', Number(e.target.value)));
+      on('vAngSl', 'input', e => setStyleProp('vAng', Number(e.target.value)));
+      on('vAngRow', 'click', e => { const b = e.target.closest('[data-vang]'); if (b) setStyleProp('vAng', Number(b.dataset.vang)); });
+
+      on('tCats', 'click', e => { const b = e.target.closest('[data-tcat]'); if (b) { S.thCat = b.dataset.tcat; renderThemes(); } });
+      on('tGrid', 'click', async e => {
+        const del = e.target.closest('[data-ctdel]');
+        if (del) { e.stopPropagation(); const id = del.dataset.ctdel; const ct = S.customThemes.find(x => x.id === id); if (ct && ct.mediaId) await AuraMediaDB.del(ct.mediaId); S.customThemes = S.customThemes.filter(x => x.id !== id); safeSet(CT_KEY, JSON.stringify(S.customThemes)); renderThemes(); return; }
+        const ctEl = e.target.closest('[data-ct]');
+        if (ctEl) { const ct = S.customThemes.find(x => x.id === ctEl.dataset.ct); if (!ct) return; S.actCtId = ct.id; S.thId = ct.thId; if (ct.mediaId) applyBgBlob(await AuraMediaDB.get(ct.mediaId), ct.mediaType, ct.name, ct.mediaId, false); renderThemes(); broadcastState(); return; }
+        const thEl = e.target.closest('[data-th]');
+        if (thEl) { S.actCtId = null; S.thId = thEl.dataset.th; renderThemes(); broadcastState(); }
+      });
+      on('btnLoadVid', 'click', () => { if ($('bgVidFile')) $('bgVidFile').click(); });
+      on('btnLoadImg', 'click', () => { if ($('bgImgFile')) $('bgImgFile').click(); });
+      on('bgVidFile', 'change', e => { const f = e.target.files[0]; if (f) applyBgBlob(f, 'video', f.name, null, false); e.target.value = ''; });
+      on('bgImgFile', 'change', e => { const f = e.target.files[0]; if (f) applyBgBlob(f, 'image', f.name, null, false); e.target.value = ''; });
+      on('btnRemBg', 'click', () => applyBgBlob(null, null, '', null, false));
+      on('bgDimSl', 'input', e => { S.bgDim = Number(e.target.value); setTxt('bgDimVal', S.bgDim + '%'); broadcastState(); });
+      on('bgBlurSl', 'input', e => { S.bgBlur = Number(e.target.value); setTxt('bgBlurVal', S.bgBlur + 'px'); broadcastState(); });
+      on('bgSpdSl', 'input', e => { S.bgSpeed = Number(e.target.value); setTxt('bgSpdVal', S.bgSpeed + 'x'); if (S.bgVideo) S.bgVideo.playbackRate = S.bgSpeed; });
+      on('btnSaveCt', 'click', async () => {
+        const name = (($('ctName') && $('ctName').value) || '').trim() || `Meu Tema ${S.customThemes.length + 1}`;
+        let mid = null; if (S.bgBlob) { mid = S.bgMediaId || uid(); await AuraMediaDB.put(mid, S.bgBlob); }
+        let thumb = ''; try { const c = document.createElement('canvas'); c.width = 160; c.height = 90; drawBg(c.getContext('2d'), 160, 90, THEMES[0], 1); thumb = c.toDataURL('image/jpeg', 0.5); } catch (_) {}
+        S.customThemes.unshift({ id: uid(), name, thId: S.thId, mediaId: mid, mediaType: S.bgType, thumb });
+        safeSet(CT_KEY, JSON.stringify(S.customThemes)); renderThemes(); toast(`Tema ★ "${name}" salvo!`);
+      });
+      on('pFontSel', 'change', e => { S.pFont = e.target.value; loadGoogleFont(S.pFont); broadcastState(); });
+      on('hFontSel', 'change', e => { S.hFont = e.target.value; loadGoogleFont(S.hFont); broadcastState(); });
+      on('btnImpFont', 'click', () => { if ($('fontFile')) $('fontFile').click(); });
+      on('fontFile', 'change', async e => {
+        const f = e.target.files[0]; if (!f) return;
+        try { const fam = f.name.replace(/\.[^.]+$/, ''); const ff = new FontFace(fam, await f.arrayBuffer()); await ff.load(); document.fonts.add(ff); P_FONTS.unshift(fam); S.pFont = fam; renderFonts(); broadcastState(); toast(`Fonte "${fam}" importada!`); } catch (_) { toast('Erro na fonte.'); }
+        e.target.value = '';
+      });
+
+      // Efeitos
+      on('fxGrid', 'click', e => { const b = e.target.closest('[data-fx]'); if (b) { S.fxId = b.dataset.fx; renderEffects(); broadcastState(); } });
+      on('moGrid', 'click', e => { const b = e.target.closest('[data-mo]'); if (b) { S.moId = b.dataset.mo; S.elMs = 0; renderEffects(); broadcastState(); } });
+      on('chromaRow', 'click', e => { const b = e.target.closest('[data-chroma]'); if (b) { S.chromaMode = b.dataset.chroma; if (S.chromaMode !== 'off') S.holyrics = false; renderEffects(); broadcastState(); } });
+      on('swHolyrics', 'click', () => { S.holyrics = !S.holyrics; if (S.holyrics) S.chromaMode = 'off'; renderEffects(); broadcastState(); });
+      on('durSl', 'input', e => { S.dur = Number(e.target.value); setTxt('durVal', S.dur.toFixed(1) + 's'); });
+
+      // Contador
+      const readDur = () => { const m = parseInt($('cdMins').value, 10) || 0, s = parseInt($('cdSecs').value, 10) || 0; S.cd.totalMs = S.cd.remMs = Math.max(1000, (m * 60 + s) * 1000); S.cd.finished = false; syncCdUI(); broadcastState(); };
+      const readTgt = () => { const ts = $('cdTargetDt').value ? new Date($('cdTargetDt').value).getTime() : Date.now() + 300000; S.cd.targetTs = ts; S.cd.remMs = Math.max(0, ts - Date.now()); S.cd.totalMs = Math.max(1000, S.cd.remMs); S.cd.finished = false; syncCdUI(); broadcastState(); };
+      on('swCdActive', 'click', () => { S.cd.active = !S.cd.active; syncCdUI(); syncLiveUI(); broadcastState(); });
+      on('btnCdLive', 'click', () => { S.cd.active = true; syncCdUI(); openLive('manual'); });
+      on('cdPresets', 'click', e => {
+        const b = e.target.closest('[data-cdp]'); if (!b) return; const id = b.dataset.cdp, cd = S.cd;
+        cd.active = true; cd.finished = false; cd.running = false; cd.confetti = [];
+        if (id === 'culto5') { cd.mode = 'duration'; setVal('cdMins', 5); setVal('cdSecs', 0); cd.title = 'O CULTO COMEÇA EM'; cd.sub = 'Prepare o seu coração'; cd.style = 'ring'; cd.themeId = 'cd8'; readDur(); }
+        else if (id === 'culto10') { cd.mode = 'duration'; setVal('cdMins', 10); setVal('cdSecs', 0); cd.title = 'ESTAMOS QUASE COMEÇANDO'; cd.sub = 'Sejam bem-vindos'; cd.style = 'modern'; cd.themeId = 'cd9'; readDur(); }
+        else if (id === 'virada') { const ny = new Date().getFullYear() + 1; cd.mode = 'target'; setVal('cdTargetDt', `${ny}-01-01T00:00`); cd.title = 'CONTAGEM REGRESSIVA'; cd.sub = 'Rumo ao Novo Ano'; cd.endMsg = 'FELIZ ANO NOVO!'; cd.style = 'cards'; cd.themeId = 'cd2'; readTgt(); cd.running = true; }
+        else if (id === 'conf15') { cd.mode = 'duration'; setVal('cdMins', 15); setVal('cdSecs', 0); cd.title = 'PRÓXIMA SESSÃO EM'; cd.sub = 'Encontre seu lugar'; cd.style = 'modern'; cd.themeId = 'cd13'; readDur(); }
+        else if (id === 'banda10') { cd.mode = 'duration'; setVal('cdMins', 0); setVal('cdSecs', 10); cd.title = 'PREPARE-SE'; cd.sub = ''; cd.toLyricsOnEnd = true; cd.style = 'giant'; cd.themeId = 'cd16'; readDur(); }
+        syncCdUI(); syncLiveUI(); broadcastState();
+      });
+      on('cdModeRow', 'click', e => { const b = e.target.closest('[data-cdm]'); if (!b) return; S.cd.mode = b.dataset.cdm; S.cd.running = false; if (S.cd.mode === 'target') readTgt(); else readDur(); });
+      on('cdMins', 'change', readDur); on('cdSecs', 'change', readDur); on('cdTargetDt', 'change', readTgt);
+      const togCd = () => { if (S.cd.finished) { S.cd.finished = false; S.cd.remMs = S.cd.totalMs; } if (S.cd.mode === 'target') readTgt(); S.cd.active = true; S.cd.running = !S.cd.running; syncCdUI(); syncLiveUI(); broadcastState(); };
+      on('btnCdToggle', 'click', togCd); on('btnLiveCdToggle', 'click', () => { togCd(); showHud(); });
+      on('btnCdReset', 'click', () => { S.cd.running = false; S.cd.finished = false; S.cd.remMs = S.cd.totalMs; syncCdUI(); broadcastState(); });
+      on('btnCdSub1', 'click', () => { S.cd.remMs = Math.max(0, S.cd.remMs - 60000); syncCdUI(); broadcastState(); });
+      on('btnCdAdd1', 'click', () => { S.cd.remMs += 60000; if (S.cd.remMs > S.cd.totalMs) S.cd.totalMs = S.cd.remMs; syncCdUI(); broadcastState(); });
+      on('btnCdTest10', 'click', () => { S.cd.mode = 'duration'; S.cd.active = true; S.cd.totalMs = S.cd.remMs = 10000; S.cd.finished = false; S.cd.running = true; syncCdUI(); syncLiveUI(); broadcastState(); });
+      on('cdTCats', 'click', e => { const b = e.target.closest('[data-cdtc]'); if (b) { S.cd.themeCat = b.dataset.cdtc; renderCdThemes(); } });
+      on('cdTGrid', 'click', e => { const b = e.target.closest('[data-cdth]'); if (b) { S.cd.themeId = b.dataset.cdth; S.cd.active = true; syncCdUI(); broadcastState(); } });
+      on('btnCdUseStyle', 'click', () => { S.cd.themeId = 'style'; S.cd.active = true; syncCdUI(); broadcastState(); toast('Usando tema da aba Estilo!'); });
+      on('cdStyleGrid', 'click', e => { const b = e.target.closest('[data-cds]'); if (b) { S.cd.style = b.dataset.cds; S.cd.active = true; syncCdUI(); broadcastState(); } });
+      on('cdFontGrid', 'click', e => { const b = e.target.closest('[data-cdf]'); if (b) { S.cd.font = b.dataset.cdf; loadGoogleFont(S.cd.font); S.cd.active = true; syncCdUI(); broadcastState(); } });
+      on('cdTopSzSl', 'input', e => { S.cd.topSz = Number(e.target.value); syncCdUI(); broadcastState(); });
+      on('cdTopDistSl', 'input', e => { S.cd.topDist = Number(e.target.value); syncCdUI(); broadcastState(); });
+      on('cdClkSzSl', 'input', e => { S.cd.clkSz = Number(e.target.value); syncCdUI(); broadcastState(); });
+      on('cdBotDistSl', 'input', e => { S.cd.botDist = Number(e.target.value); syncCdUI(); broadcastState(); });
+      on('cdBotSzSl', 'input', e => { S.cd.botSz = Number(e.target.value); syncCdUI(); broadcastState(); });
+      on('cdTitle', 'input', e => { S.cd.title = e.target.value; broadcastState(); });
+      on('cdSub', 'input', e => { S.cd.sub = e.target.value; broadcastState(); });
+      on('cdEndMsg', 'input', e => { S.cd.endMsg = e.target.value; broadcastState(); });
+      on('swCdProg', 'click', () => { S.cd.showProg = !S.cd.showProg; syncCdUI(); broadcastState(); });
+      on('swCdPulse', 'click', () => { S.cd.pulse10 = !S.cd.pulse10; syncCdUI(); broadcastState(); });
+      on('swCdFw', 'click', () => { S.cd.fireworks = !S.cd.fireworks; syncCdUI(); broadcastState(); });
+      on('swCdToLyr', 'click', () => { S.cd.toLyricsOnEnd = !S.cd.toLyricsOnEnd; syncCdUI(); broadcastState(); });
+
+      // VS & Setlist
+      on('btnLoadVs', 'click', () => { if ($('vsFile')) $('vsFile').click(); });
+      on('vsFile', 'change', e => { const f = e.target.files[0]; if (!f) return; vsAudio.src = URL.createObjectURL(f); S.vsHasAudio = true; setTxt('vsAudioName', `🎵 ${f.name}`); e.target.value = ''; });
+      on('btnTapSync', 'click', () => { if (!S.vsHasAudio) { toast('Carregue um áudio VS.'); return; } S.vsTimes[S.scIdx] = Number(vsAudio.currentTime.toFixed(2)); renderVsList(); if (S.scIdx < S.scenes.length - 1) stepScene(1); });
+      on('btnVsM', 'click', () => { S.vsTimes = S.vsTimes.map(t => typeof t === 'number' ? Math.max(0, Number((t - 0.5).toFixed(2))) : t); renderVsList(); });
+      on('btnVsP', 'click', () => { S.vsTimes = S.vsTimes.map(t => typeof t === 'number' ? Number((t + 0.5).toFixed(2)) : t); renderVsList(); });
+      on('btnVsClr', 'click', () => { S.vsTimes = []; renderVsList(); });
+      on('vsList', 'change', e => { const inp = e.target.closest('input[data-vsidx]'); if (!inp) return; const v = parseFloat(inp.value); S.vsTimes[parseInt(inp.dataset.vsidx, 10)] = isNaN(v) ? undefined : Math.max(0, v); });
+      on('btnOpenLiveVs', 'click', () => openLive('vs'));
+
+      on('slSelect', 'change', e => { S.actSlId = e.target.value; renderSetlist(); });
+      on('slDate', 'change', e => { actSl().date = e.target.value; saveSl(); renderSetlist(); });
+      on('slName', 'input', e => { actSl().name = e.target.value; saveSl(); });
+      on('btnNewSl', 'click', () => { const n = { id: uid(), date: todayIso(), name: `Culto ${S.setlists.length + 1}`, songs: [] }; S.setlists.unshift(n); S.actSlId = n.id; saveSl(); renderSetlist(); });
+      const snap = () => ({ id: uid(), title: ($('slSongTitle').value || S.songTitle || 'Sem título').trim(), lyrics: $('lyricsIn').value || '', thId: S.thId, pFont: S.pFont, hFont: S.hFont, fxId: S.fxId, moId: S.moId, fontScale: S.fontScale, hiFontScale: S.hiFontScale, lineSpacing: S.lineSpacing, vertFontScale: S.vertFontScale, vertPos: S.vertPos, vDist: S.vDist, vAng: S.vAng, sceneOverrides: S.sceneOverrides, vsTimes: S.vsTimes.slice() });
+      on('btnSaveSong', 'click', () => { const sg = snap(); actSl().songs.push(sg); S.actSongId = sg.id; saveSl(); renderSetlist(); toast('Música salva!'); });
+      on('btnUpdSong', 'click', () => { const sl = actSl(), i = sl.songs.findIndex(x => x.id === S.actSongId); if (i < 0) { toast('Abra uma música primeiro.'); return; } const sg = snap(); sg.id = S.actSongId; sl.songs[i] = sg; saveSl(); renderSetlist(); toast('Atualizada!'); });
+      on('slSongs', 'click', e => {
+        const sl = actSl();
+        const pl = e.target.closest('[data-slplay]');
+        if (pl) { const sg = sl.songs.find(x => x.id === pl.dataset.slplay); if (!sg) return; S.actSongId = sg.id; setVal('slSongTitle', sg.title); setVal('lyricsIn', sg.lyrics); S.scenes = parseLyrics(sg.lyrics); S.scIdx = 0; S.thId = sg.thId || 't0'; S.sceneOverrides = sg.sceneOverrides || {}; S.vsTimes = sg.vsTimes || []; S.cd.active = false; syncCdUI(); syncSceneUI(); renderThemes(); renderVsList(); broadcastState(); toast(`"${sg.title}" aberta!`); return; }
+        const dl = e.target.closest('[data-sldel]'); if (dl) { sl.songs = sl.songs.filter(x => x.id !== dl.dataset.sldel); saveSl(); renderSetlist(); }
+      });
+      on('btnExpJson', 'click', () => dlBlob(new Blob([JSON.stringify(S.setlists, null, 2)], { type: 'application/json' }), `aura-setlists-${todayIso()}.json`));
+      on('btnImpJson', 'click', () => { if ($('jsonFile')) $('jsonFile').click(); });
+      on('jsonFile', 'change', async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (Array.isArray(d) && d.length) { S.setlists = d; S.actSlId = d[0].id; saveSl(); renderSetlist(); toast('Setlist restaurado!'); } } catch (_) { toast('JSON inválido.'); } e.target.value = ''; });
+
+      // Exportar & Ao Vivo
+      on('resGrid', 'click', e => { const b = e.target.closest('[data-res]'); if (!b) return; const r = RESOLUTIONS.find(x => x[0] === b.dataset.res); if (!r) return; S.resId = r[0]; S.cw = r[2]; S.ch = r[3]; syncCanvasSize(); renderRes(); broadcastState(); });
+      on('btnExpWebm', 'click', exportWebm); on('btnExpZip', 'click', exportZip); on('btnExpPptx', 'click', exportPptx);
+      const open2nd = () => { window.open(location.href.split('?')[0] + '?stage=1', 'AuraStage2', 'width=1280,height=720'); setTimeout(() => broadcastState(true), 700); };
+      on('btnLiveTop', 'click', () => openLive('manual')); on('btnLiveExp', 'click', () => openLive('manual'));
+      on('btnStage2', 'click', open2nd); on('btnLive2nd', 'click', open2nd); on('btnLiveClose', closeLive);
+      on('liveModeSeg', 'click', e => { const b = e.target.closest('[data-lmode]'); if (b) { S.liveMode = b.dataset.lmode; syncLiveUI(); showHud(); } });
+      on('btnLivePrev', 'click', () => { stepScene(-1); showHud(); }); on('btnLiveNext', 'click', () => { stepScene(1); showHud(); });
+      on('btnLivePause', 'click', () => { if (S.liveMode === 'vs') { if (S.vsHasAudio) { if (vsAudio.paused) vsAudio.play(); else vsAudio.pause(); } } else S.livePaused = !S.livePaused; syncLiveUI(); broadcastState(); showHud(); });
+      on('btnLiveVsPlay', 'click', () => { if (S.vsHasAudio) { if (vsAudio.paused) vsAudio.play(); else vsAudio.pause(); syncLiveUI(); } });
+      on('btnLiveVsZero', 'click', () => { if (S.vsHasAudio) { vsAudio.currentTime = 0; S.scIdx = 0; syncSceneUI(); } });
+      on('liveVsSeek', 'pointerdown', () => { S.seekingVs = true; }); on('liveVsSeek', 'input', e => { if (S.vsHasAudio) vsAudio.currentTime = Number(e.target.value); }); on('liveVsSeek', 'pointerup', () => { S.seekingVs = false; showHud(); });
+      on('btnLiveBgOnly', 'click', () => { S.liveBgOnly = !S.liveBgOnly; S.liveBlack = false; syncLiveUI(); broadcastState(); showHud(); });
+      on('btnLiveBlack', 'click', () => { S.liveBlack = !S.liveBlack; syncLiveUI(); broadcastState(); showHud(); });
+      on('btnLiveRep', 'click', () => { S.elMs = 0; broadcastState(); showHud(); });
+      on('btnLiveCdToLyr', 'click', () => { S.cd.active = false; syncCdUI(); syncLiveUI(); syncSceneUI(); broadcastState(); showHud(); });
+      on('livePills', 'click', e => { const b = e.target.closest('[data-sc]'); if (b) { S.scIdx = Number(b.dataset.sc); S.elMs = 0; syncSceneUI(); broadcastState(); showHud(); } });
+      on('liveCanvas', 'click', showHud); on('liveOverlay', 'mousemove', showHud);
+    }
+
+    /* 11. INICIALIZAÇÃO BLINDADA (60FPS IMEDIATO) */
+    function init() {
+      const p0 = PRESETS[0];
+      S.scenes = parseLyrics(p0.lyrics);
+      if (isStageOnly) {
+        document.body.classList.add('stage-only'); S.liveOpen = true;
+        try { if (bc) bc.postMessage({ type: 'REQ' }); } catch (_) {}
+        requestAnimationFrame(loop); return;
+      }
+      try {
+        try { S.customThemes = JSON.parse(safeGet(CT_KEY) || '[]') || []; } catch (_) { S.customThemes = []; }
+        try { S.setlists = JSON.parse(safeGet(SL_KEY) || '[]') || []; } catch (_) { S.setlists = []; }
+        setVal('lyricsIn', p0.lyrics); setVal('slSongTitle', p0.title);
+        syncCanvasSize();
+        renderPresets(); renderThemes(); renderFonts(); renderEffects(); renderRes();
+        syncCdUI(); syncSceneUI(); renderVsList(); renderSetlist();
+        bindEvents();
+      } catch (err) { console.error('Aura Lyric init:', err); }
+      requestAnimationFrame(loop);
+    }
+    init();
+  })();
+  </script>
+</body>
+</html>
