@@ -162,15 +162,16 @@
     /* MODO AO VIVO */
     #liveOverlay { position: fixed; inset: 0; z-index: 900; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; }
     #liveOverlay.open { display: flex; }
-    #liveCanvas { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .live-hud { position: absolute; left: 0; right: 0; z-index: 910; transition: opacity 0.3s ease; }
+    #liveCanvas { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; display: block; }
+    .live-hud { position: fixed; left: 0; right: 0; z-index: 10000; pointer-events: auto; transition: opacity 0.3s ease; }
     #liveOverlay.hud-hide .live-hud { opacity: 0; pointer-events: none; }
     .live-top { top: 0; padding: max(10px, env(safe-area-inset-top, 10px)) 12px 10px; background: linear-gradient(180deg, rgba(0,0,0,0.88), rgba(0,0,0,0)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
     .live-bdg { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 99px; background: rgba(19,21,36,0.9); border: 1px solid rgba(255,255,255,0.18); color: #fff; }
     .mode-seg { display: inline-flex; background: rgba(19,21,36,0.92); border: 1px solid rgba(255,255,255,0.18); border-radius: 99px; padding: 2px; gap: 2px; }
     .mode-btn { padding: 4px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 800; color: #cbd5e1; }
     .mode-btn.active { background: #f5b041; color: #0b0c14; }
-    .live-close { width: 30px; height: 30px; border-radius: 50%; background: #dc2626; color: #fff; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .live-close { min-height: 36px; padding: 8px 14px; border-radius: 999px; background: #e53935; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 2px 10px rgba(229,57,53,0.45); }
+    .live-close:hover { background: #ef4444; }
     .live-vs-bar { width: 100%; margin-top: 6px; padding: 7px 10px; border-radius: 10px; background: rgba(19,21,36,0.92); border: 1px solid rgba(245,176,65,0.45); display: none; flex-direction: column; gap: 6px; }
     .live-vs-bar.show { display: flex; }
     .live-bot { bottom: 0; padding: 14px 12px max(24px, env(safe-area-inset-bottom, 24px)); background: linear-gradient(0deg, rgba(0,0,0,0.92), rgba(0,0,0,0)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -555,7 +556,7 @@
   <!-- MODO AO VIVO -->
   <div id="liveOverlay">
     <canvas id="liveCanvas" width="1280" height="720"></canvas>
-    <div class="live-hud live-top">
+    <div id="liveTopBar" class="live-hud live-top">
       <span id="liveBdg" class="live-bdg">Aura Lyric • Cena 1/6</span>
       <div id="liveModeSeg" class="mode-seg">
         <button type="button" class="mode-btn active" data-lmode="manual">Manual</button>
@@ -564,7 +565,7 @@
       </div>
       <div class="row">
         <button id="btnLive2nd" type="button" class="l-sec-btn">🖥️ Abrir 2ª Tela</button>
-        <button id="btnLiveClose" type="button" class="live-close">✕</button>
+        <button id="btnExitLive" type="button" class="live-close">✕ Sair</button>
       </div>
       <div id="liveVsBar" class="live-vs-bar">
         <div class="row" style="justify-content:space-between;">
@@ -575,7 +576,7 @@
         <input id="liveVsSeek" type="range" min="0" max="100" step="0.1" value="0" />
       </div>
     </div>
-    <div class="live-hud live-bot">
+    <div id="liveBottomBar" class="live-hud live-bot">
       <div class="live-sec-row">
         <button id="btnLiveBgOnly" type="button" class="l-sec-btn">Só Fundo (F)</button>
         <button id="btnLiveBlack" type="button" class="l-sec-btn">Tela Preta (B)</button>
@@ -1441,31 +1442,95 @@
       setHtml('vsList', S.scenes.map((sc, i) => `<div class="vs-item"><span class="vs-txt">${i + 1}. ${esc(sc.raw.slice(0, 30))}</span><input type="number" step="0.1" min="0" class="vs-num" data-vsidx="${i}" value="${typeof S.vsTimes[i] === 'number' ? S.vsTimes[i] : ''}" placeholder="s" /></div>`).join(''));
     }
 
-    function actSl() { if (!S.setlists.length) { const d = { id: uid(), date: todayIso(), name: 'Culto de Domingo', songs: [] }; S.setlists.push(d); S.actSlId = d.id; } return S.setlists.find(x => x.id === S.actSlId) || S.setlists[0]; }
-    function saveSl() { safeSet(SL_KEY, JSON.stringify(S.setlists)); }
-    function renderSetlist() {
-      const sl = actSl();
-      setHtml('slSelect', S.setlists.map(x => `<option value="${x.id}"${x.id === sl.id ? ' selected' : ''}>${esc(x.date)} — ${esc(x.name)} (${x.songs.length})</option>`).join(''));
-      setVal('slDate', sl.date || todayIso()); setVal('slName', sl.name || '');
-      setHtml('slSongs', sl.songs.length ? sl.songs.map((sg, i) => `<div class="sl-item"><span class="sl-txt">${i + 1}. ${esc(sg.title)}</span><button type="button" class="n-btn" data-slplay="${sg.id}">Abrir</button><button type="button" class="n-btn" style="color:#fca5a5;" data-sldel="${sg.id}">✕</button></div>`).join('') : '<div class="cs">Nenhuma música salva.</div>');
+    function actSl() {
+      if (!S.setlists.length) {
+        S.setlists.push({ id: uid(), date: todayIso(), name: 'Culto Principal', songs: [] });
+      }
+      let sl = S.setlists.find(x => x.id === S.actSlId);
+      if (!sl) {
+        sl = S.setlists[0];
+        S.actSlId = sl.id;
+      }
+      return sl;
     }
 
-    function showHud() { if (!S.liveOpen || !$('liveOverlay')) return; $('liveOverlay').classList.remove('hud-hide'); clearTimeout(S.hudTimer); S.hudTimer = setTimeout(() => { if (S.liveOpen && !S.seekingVs && $('liveOverlay')) $('liveOverlay').classList.add('hud-hide'); }, 4000); }
+    function saveSl() {
+      safeSet(SL_KEY, JSON.stringify(S.setlists));
+    }
+
+    function renderSetlist() {
+      const sl = actSl();
+      setHtml('slSelect', S.setlists.map(x => `<option value="${esc(x.id)}"${x.id === sl.id ? ' selected' : ''}>${esc(x.name || 'Culto')} (${esc(x.date || '')})</option>`).join(''));
+      setVal('slDate', sl.date || todayIso());
+      setVal('slName', sl.name || '');
+      if (!sl.songs || !sl.songs.length) {
+        setHtml('slSongs', '<div class="cs">Nenhuma música salva neste setlist.</div>');
+        return;
+      }
+      setHtml('slSongs', sl.songs.map((sg, i) => `
+        <div class="sl-item">
+          <span class="sl-txt">${i + 1}. ${esc(sg.title || 'Sem título')}</span>
+          <div class="row">
+            <button type="button" class="n-btn" style="background:#f5b041;color:#0b0c14;" data-slplay="${esc(sg.id)}">Abrir</button>
+            <button type="button" class="n-btn" style="color:#fca5a5;" data-sldel="${esc(sg.id)}">✕</button>
+          </div>
+        </div>`).join(''));
+    }
+
     function syncLiveUI() {
-      const isCd = S.cd.active;
       document.querySelectorAll('#liveModeSeg [data-lmode]').forEach(b => b.classList.toggle('active', b.dataset.lmode === S.liveMode));
-      if ($('liveVsBar')) $('liveVsBar').classList.toggle('show', !isCd && S.liveMode === 'vs');
-      if ($('liveCdWrap')) $('liveCdWrap').style.display = isCd ? 'flex' : 'none';
-      if ($('liveGoldRow')) $('liveGoldRow').style.display = isCd ? 'none' : 'flex';
-      if ($('livePills')) $('livePills').style.display = isCd ? 'none' : 'flex';
+      if ($('liveVsBar')) $('liveVsBar').classList.toggle('show', S.liveMode === 'vs' && !S.cd.active);
       if ($('btnLiveBgOnly')) $('btnLiveBgOnly').classList.toggle('active', S.liveBgOnly);
       if ($('btnLiveBlack')) $('btnLiveBlack').classList.toggle('active', S.liveBlack);
-      const isP = S.liveMode === 'vs' ? (!vsAudio || vsAudio.paused) : S.livePaused;
-      setTxt('btnLivePause', isP ? '▶ Tocar' : '⏸ Pausar'); setTxt('btnLiveVsPlay', isP ? '▶ Tocar VS' : '⏸ Pausar VS');
-      setTxt('liveBdg', isCd ? 'Aura Lyric • Contador' : `Aura Lyric • Cena ${S.scIdx + 1}/${Math.max(1, S.scenes.length)}`);
+      if ($('liveCdWrap')) $('liveCdWrap').style.display = S.cd.active ? 'flex' : 'none';
+      if ($('liveGoldRow')) $('liveGoldRow').style.display = S.cd.active ? 'none' : 'flex';
+      if ($('livePills')) $('livePills').style.display = S.cd.active ? 'none' : 'flex';
+      if (S.liveMode === 'vs') {
+        const playingVs = S.vsHasAudio && vsAudio && !vsAudio.paused;
+        setTxt('btnLivePause', playingVs ? '⏸ Pausar VS' : '▶ Tocar VS');
+        setTxt('btnLiveVsPlay', playingVs ? '⏸ Pausar VS' : '▶ Tocar VS');
+      } else {
+        setTxt('btnLivePause', S.livePaused ? '▶ Tocar' : '⏸ Pausar');
+      }
+      setTxt('btnLiveCdToggle', S.cd.running ? '⏸ Pausar' : '▶ Iniciar');
     }
-    function openLive(mode) { S.liveOpen = true; S.liveMode = mode || 'manual'; S.livePaused = false; if ($('liveOverlay')) $('liveOverlay').classList.add('open'); syncLiveUI(); syncSceneUI(); showHud(); broadcastState(true); try { if ($('liveOverlay').requestFullscreen) $('liveOverlay').requestFullscreen().catch(() => {}); } catch (_) {} }
-    function closeLive() { S.liveOpen = false; if ($('liveOverlay')) $('liveOverlay').classList.remove('open', 'hud-hide'); try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (_) {} }
+
+    function showHud() {
+      const ov = $('liveOverlay');
+      if (!ov || !S.liveOpen) return;
+      ov.classList.remove('hud-hide');
+      clearTimeout(S.hudTimer);
+      S.hudTimer = setTimeout(() => {
+        if (S.liveOpen) ov.classList.add('hud-hide');
+      }, 4500);
+    }
+
+    function openLive(mode) {
+      S.liveOpen = true; S.liveMode = mode || 'manual'; S.livePaused = false;
+      const ov = $('liveOverlay');
+      if (ov) { ov.style.display = 'flex'; ov.classList.add('open'); ov.classList.remove('hud-hide'); }
+      syncLiveUI(); syncSceneUI(); showHud(); broadcastState(true);
+      try {
+        if (ov && ov.requestFullscreen) {
+          const p = ov.requestFullscreen();
+          if (p && p.catch) p.catch(() => {});
+        }
+      } catch (_) {}
+    }
+    function exitLive() {
+      if (!S.liveOpen) return;
+      S.liveOpen = false;
+      clearTimeout(S.hudTimer);
+      const ov = $('liveOverlay');
+      if (ov) { ov.classList.remove('open', 'hud-hide'); ov.style.display = 'none'; }
+      window.dispatchEvent(new Event('resize'));
+      try {
+        if (document.fullscreenElement) {
+          const p = document.exitFullscreen();
+          if (p && p.catch) p.catch(() => {});
+        }
+      } catch (_) {}
+    }
     function stepScene(d) { const n = Math.max(1, S.scenes.length); S.scIdx = (S.scIdx + d + n) % n; S.elMs = 0; syncSceneUI(); broadcastState(); }
 
     /* 9. EXPORTAÇÃO */
@@ -1686,7 +1751,22 @@
       on('btnExpWebm', 'click', exportWebm); on('btnExpZip', 'click', exportZip); on('btnExpPptx', 'click', exportPptx);
       const open2nd = () => { window.open(location.href.split('?')[0] + '?stage=1', 'AuraStage2', 'width=1280,height=720'); setTimeout(() => broadcastState(true), 700); };
       on('btnLiveTop', 'click', () => openLive('manual')); on('btnLiveExp', 'click', () => openLive('manual'));
-      on('btnStage2', 'click', open2nd); on('btnLive2nd', 'click', open2nd); on('btnLiveClose', closeLive);
+      on('btnStage2', 'click', open2nd); on('btnLive2nd', 'click', open2nd);
+      const handleExitBtn = e => { if (e) { e.stopPropagation(); e.preventDefault(); } exitLive(); };
+      on('btnExitLive', 'click', handleExitBtn);
+      on('btnExitLive', 'pointerup', handleExitBtn);
+      document.addEventListener('keydown', e => {
+        if (!S.liveOpen) return;
+        if (e.key === 'Escape') { e.preventDefault(); exitLive(); }
+        else if (e.key === 'ArrowRight') { stepScene(1); showHud(); }
+        else if (e.key === 'ArrowLeft') { stepScene(-1); showHud(); }
+        else if (e.key === 'b' || e.key === 'B') { S.liveBlack = !S.liveBlack; syncLiveUI(); broadcastState(); showHud(); }
+        else if (e.key === 'f' || e.key === 'F') { S.liveBgOnly = !S.liveBgOnly; S.liveBlack = false; syncLiveUI(); broadcastState(); showHud(); }
+        else if (e.key === 'r' || e.key === 'R') { S.elMs = 0; broadcastState(); showHud(); }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        if (S.liveOpen && !document.fullscreenElement) exitLive();
+      });
       on('liveModeSeg', 'click', e => { const b = e.target.closest('[data-lmode]'); if (b) { S.liveMode = b.dataset.lmode; syncLiveUI(); showHud(); } });
       on('btnLivePrev', 'click', () => { stepScene(-1); showHud(); }); on('btnLiveNext', 'click', () => { stepScene(1); showHud(); });
       on('btnLivePause', 'click', () => { if (S.liveMode === 'vs') { if (S.vsHasAudio) { if (vsAudio.paused) vsAudio.play(); else vsAudio.pause(); } } else S.livePaused = !S.livePaused; syncLiveUI(); broadcastState(); showHud(); });
