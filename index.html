@@ -32,20 +32,55 @@
     .res-badge { font-size: 10px; font-weight: 700; padding: 5px 9px; border-radius: 99px; background: #1c2035; border: 1px solid #303754; color: #cbd5e1; }
     .btn-live-top { font-size: 11px; font-weight: 800; padding: 6px 11px; border-radius: 99px; background: linear-gradient(135deg, #f5b041, #ff9f1c); color: #0b0c14; box-shadow: 0 2px 10px rgba(245,176,65,0.35); }
 
-    /* PALCO 16:9 */
-    .stage-wrap { background: #07080f; border-bottom: 1px solid #23273d; padding: 8px 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
-    .canvas-box { width: 100%; max-width: 560px; max-height: 184px; display: flex; align-items: center; justify-content: center; background: #000; border-radius: 10px; overflow: hidden; border: 1px solid #252b44; }
-    #stageCanvas { display: block; max-width: 100%; max-height: 184px; width: auto; height: auto; }
-    .prog-bar { width: 100%; max-width: 560px; height: 4px; background: #1c2035; border-radius: 99px; overflow: hidden; }
+    /* ÁREA SUPERIOR: PRÉ-VISUALIZAÇÃO REDIMENSIONÁVEL */
+    #stagePane {
+      background: #07080f; padding: 8px 12px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      flex: 0 0 auto; height: 58%; min-height: 150px; overflow: hidden;
+    }
+    #stageWrap {
+      width: 100%; flex: 1; min-height: 0;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    #stageCanvas {
+      display: block; max-width: 100%; max-height: 100%;
+      width: auto; height: 100%; aspect-ratio: 16 / 9; object-fit: contain;
+      background: #000; border-radius: 10px; border: 1px solid #252b44;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.55);
+    }
+    .prog-bar { width: 100%; max-width: 960px; height: 4px; background: #1c2035; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
     .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f5b041, #ff9f1c); transition: width 0.08s linear; }
-    .stage-ctrls { width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .stage-ctrls { width: 100%; max-width: 960px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
     .ctrl-grp { display: flex; align-items: center; gap: 5px; }
     .c-btn { width: 34px; height: 28px; border-radius: 7px; background: #1a1e30; border: 1px solid #2d344e; color: #e2e8f0; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .c-btn.play { background: linear-gradient(135deg, #f5b041, #ff9f1c); border-color: #ff9f1c; color: #0b0c14; }
     .sc-badge { font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 7px; background: #131524; border: 1px solid #2b314b; color: #cbd5e1; }
-    .pills-row { width: 100%; max-width: 560px; display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
-    .pill { flex-shrink: 0; font-size: 10.5px; font-weight: 600; padding: 4px 9px; border-radius: 99px; background: #131524; border: 1px solid #2b314b; color: #94a3b8; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pills-row { width: 100%; max-width: 960px; display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; flex-shrink: 0; }
+    .pill { flex-shrink: 0; font-size: 10.5px; font-weight: 600; padding: 4px 9px; border-radius: 99px; background: #131524; border: 1px solid #2b314b; color: #94a3b8; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pill.active { background: #f5b041; border-color: #ff9f1c; color: #0b0c14; font-weight: 800; }
+
+    /* BARRA DIVISÓRIA ARRASTÁVEL */
+    #splitResizer {
+      height: 14px; flex-shrink: 0; background: #101220;
+      border-top: 1px solid #23273d; border-bottom: 1px solid #23273d;
+      cursor: row-resize; touch-action: none; user-select: none;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.15s ease;
+    }
+    #splitResizer:hover, #splitResizer.dragging { background: #1b2036; }
+    .split-grip {
+      width: 48px; height: 4px; border-radius: 99px; background: #3b4466;
+      transition: background 0.15s ease, width 0.15s ease;
+    }
+    #splitResizer:hover .split-grip, #splitResizer.dragging .split-grip {
+      background: #f5b041; width: 68px;
+    }
+    .split-hint { font-size: 9.5px; color: #64748b; font-weight: 600; pointer-events: none; display: none; }
+    @media (min-width: 640px) { .split-hint { display: inline; } }
+
+    /* ÁREA INFERIOR: CONTROLES E ABAS */
+    #controlsPane { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 
     /* ABAS & ISOLAMENTO RIGOROSO */
     .tabs { display: flex; overflow-x: auto; scrollbar-width: none; background: #131524; border-bottom: 1px solid #23273d; flex-shrink: 0; }
@@ -149,7 +184,7 @@
     #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 999; background: rgba(19,21,36,0.96); border: 1px solid #f5b041; color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 11.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.22s ease; max-width: 90vw; text-align: center; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    body.stage-only .hdr, body.stage-only .stage-wrap, body.stage-only .tabs, body.stage-only #tabsRoot { display: none !important; }
+    body.stage-only .hdr, body.stage-only #stagePane, body.stage-only #splitResizer, body.stage-only #controlsPane { display: none !important; }
     body.stage-only #liveOverlay { display: flex !important; }
     body.stage-only .live-hud { display: none !important; }
   </style>
@@ -164,9 +199,9 @@
     </div>
   </header>
 
-  <!-- PALCO CANVAS 2D -->
-  <section class="stage-wrap">
-    <div class="canvas-box"><canvas id="stageCanvas" width="1280" height="720"></canvas></div>
+  <!-- ÁREA SUPERIOR: PALCO CANVAS 2D -->
+  <section id="stagePane">
+    <div id="stageWrap"><canvas id="stageCanvas" width="1280" height="720"></canvas></div>
     <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
     <div class="stage-ctrls">
       <div class="ctrl-grp">
@@ -180,6 +215,14 @@
     <div id="pillsRow" class="pills-row"></div>
   </section>
 
+  <!-- BARRA DIVISÓRIA ARRASTÁVEL -->
+  <div id="splitResizer" title="Arraste para redimensionar • Duplo clique para restaurar">
+    <span class="split-grip"></span>
+    <span class="split-hint">Arraste para redimensionar • Duplo clique para restaurar</span>
+  </div>
+
+  <!-- ÁREA INFERIOR: 7 ABAS + CONTROLES -->
+  <section id="controlsPane">
   <!-- 7 ABAS -->
   <nav class="tabs" id="tabsBar">
     <button type="button" class="tab-btn active" data-tab="letra">Letra</button>
@@ -507,6 +550,7 @@
       </div>
     </section>
   </main>
+  </section>
 
   <!-- MODO AO VIVO -->
   <div id="liveOverlay">
@@ -1658,6 +1702,51 @@
     }
 
     /* 11. INICIALIZAÇÃO BLINDADA (60FPS IMEDIATO) */
+    function initSplitResizer() {
+      const pane = $('stagePane'), bar = $('splitResizer'), hdr = document.querySelector('.hdr');
+      if (!pane || !bar) return;
+      const SPLIT_KEY = 'aura_split_pct';
+      const defPct = () => (window.innerWidth >= 768 ? 58 : 46);
+      const applyPct = pct => {
+        const p = clamp(Number(pct) || defPct(), 22, 82);
+        const usable = Math.max(240, window.innerHeight - (hdr ? hdr.offsetHeight : 48) - bar.offsetHeight);
+        pane.style.height = Math.round((usable * p) / 100) + 'px';
+        pane.dataset.pct = String(p);
+      };
+      const saved = parseFloat(safeGet(SPLIT_KEY));
+      applyPct(!isNaN(saved) ? saved : defPct());
+
+      let dragging = false;
+      bar.addEventListener('pointerdown', e => {
+        dragging = true;
+        bar.classList.add('dragging');
+        try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      bar.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const topOff = hdr ? hdr.offsetHeight : 48;
+        const usable = Math.max(240, window.innerHeight - topOff - bar.offsetHeight);
+        const pct = clamp(((e.clientY - topOff) / usable) * 100, 22, 82);
+        applyPct(pct);
+      });
+      const endDrag = e => {
+        if (!dragging) return;
+        dragging = false;
+        bar.classList.remove('dragging');
+        try { bar.releasePointerCapture(e.pointerId); } catch (_) {}
+        safeSet(SPLIT_KEY, Number(pane.dataset.pct || defPct()).toFixed(1));
+      };
+      bar.addEventListener('pointerup', endDrag);
+      bar.addEventListener('pointercancel', endDrag);
+      bar.addEventListener('dblclick', () => {
+        const d = defPct();
+        applyPct(d);
+        safeSet(SPLIT_KEY, String(d));
+        toast(`Pré-visualização restaurada (${d}%)`);
+      });
+      window.addEventListener('resize', () => applyPct(parseFloat(pane.dataset.pct) || defPct()));
+    }
+
     function init() {
       const p0 = PRESETS[0];
       S.scenes = parseLyrics(p0.lyrics);
@@ -1674,6 +1763,7 @@
         renderPresets(); renderThemes(); renderFonts(); renderEffects(); renderRes();
         syncCdUI(); syncSceneUI(); renderVsList(); renderSetlist();
         bindEvents();
+        initSplitResizer();
       } catch (err) { console.error('Aura Lyric init:', err); }
       requestAnimationFrame(loop);
     }
